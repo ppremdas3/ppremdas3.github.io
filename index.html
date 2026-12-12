@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pranav Premdas | Research ML Engineer</title>
+  <meta name="description" content="Pranav Premdas, Research Data Scientist and Research ML Engineer building ML and signal-processing systems for medical imaging." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <section class="hero" id="home">
+    <!-- Animated background layers -->
+    <div class="hero__gradient" aria-hidden="true"></div>
+    <canvas class="hero__particles" id="particles" aria-hidden="true"></canvas>
+    <div class="hero__vignette" aria-hidden="true"></div>
+
+    <div class="hero__inner">
+    <div class="hero__content">
+      <p class="hero__eyebrow reveal">
+        <span class="hero__dot"></span>
+        Research Data Scientist @ Cedars-Sinai
+      </p>
+
+      <h1 class="hero__name reveal">
+        Hi, I'm <span class="hero__name-accent">Pranav Premdas</span>
+      </h1>
+
+      <h2 class="hero__title reveal">
+        Research ML Engineer
+        <span class="hero__divider">/</span>
+        <span class="hero__rotator" id="rotator">Deep Learning</span>
+      </h2>
+
+      <p class="hero__tagline reveal">
+        I build machine learning and signal-processing systems that turn medical
+        imaging data into real-time clinical insight, from intraoperative cancer
+        detection to ultrasound research.
+      </p>
+
+      <div class="hero__actions reveal">
+        <a href="projects.html" class="btn btn--primary">
+          View My Work
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <a href="#contact" class="btn btn--ghost">Get in Touch</a>
+      </div>
+    </div>
+
+    <figure class="hero__portrait reveal" id="portrait">
+      <div class="hero__glow" aria-hidden="true"></div>
+      <div class="hero__ring" aria-hidden="true"></div>
+      <picture>
+        <source srcset="assets/pranav-portrait.webp" type="image/webp" />
+        <img src="assets/pranav-portrait.png" alt="Portrait of Pranav Premdas" width="800" height="812" />
+      </picture>
+      <div class="hero__buddy" id="hero-buddy" aria-hidden="true">
+        <canvas id="hero-buddy-canvas" title="Say hi"></canvas>
+        <p class="hero__hi" id="hero-hi">Hi!</p>
+      </div>
+    </figure>
+    </div>
+
+    <a href="#about" class="hero__scroll" aria-label="Scroll down">
+      <span></span>
+    </a>
+  </section>
+
+  <!-- ======================= ABOUT ======================= -->
+  <section class="section about" id="about">
+    <div class="section__bg" aria-hidden="true"></div>
+    <div class="container about__grid">
+      <div class="about__text">
+        <header class="section__head on-scroll">
+          <h2 class="about__display">About me<span aria-hidden="true">.</span></h2>
+          <p class="about__intro">Turning noisy signals into <span class="text-accent">clinical insight</span>.</p>
+        </header>
+
+        <p class="about__lead on-scroll">
+          I build machine learning that helps surgeons tell cancer from healthy
+          tissue, in real time.
+        </p>
+        <p class="about__para on-scroll">
+          At Cedars-Sinai, I turn fluorescence spectroscopy signals into
+          intraoperative decisions. At Georgia Tech, I used super-resolution
+          ultrasound to track immune cells in tumors, work published in
+          <em>Nature Communications</em>.
+        </p>
+      </div>
+
+      <div class="deck on-scroll" id="about-deck">
+        <div class="deck__stage" aria-live="polite">
+          <article class="dcard" data-index="0" data-href="education.html" tabindex="0" aria-roledescription="card" aria-label="Education">
+            <div class="dcard__art" aria-hidden="true">
+              <span class="dcard__num">01</span>
+              <svg class="dcard__art-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg>
+              <span class="dcard__art-label">Education</span>
+            </div>
+            <div class="dcard__face">
+              <header class="dcard__head">
+                <h3 class="dcard__title">Education</h3>
+                <p class="dcard__sub">Georgia Tech · BMS College of Engineering</p>
+              </header>
+              <div class="dcard__body">
+                <div class="dcard__row dcard__row--org"><img class="dcard__logo" src="assets/logos/georgia-tech-white.png" alt="Georgia Tech" /><p><strong>MS, Electrical &amp; Computer Engineering</strong><span>Georgia Tech · 2022–2024 · GPA 4.0 / 4.0</span></p></div>
+                <div class="dcard__row dcard__row--org"><img class="dcard__logo" src="assets/logos/bmsce-white.png" alt="BMS College of Engineering" /><p><strong>BE, Biomedical Engineering</strong><span>BMS College of Engineering · 2018–2022 · CGPA 9.63 / 10</span></p></div>
+              </div>
+            </div>
+            <footer class="dcard__foot">
+              <svg class="dcard__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg>
+              <span class="dcard__foot-label">Education</span>
+              <span class="dcard__foot-text">MS ECE, Georgia Tech</span>
+            <a class="dcard__go" href="education.html" tabindex="-1">View details<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </footer>
+          </article>
+          <article class="dcard" data-index="1" data-href="publications.html" tabindex="0" aria-roledescription="card" aria-label="Publications">
+            <div class="dcard__art" aria-hidden="true">
+              <span class="dcard__num">02</span>
+              <svg class="dcard__art-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h7"/></svg>
+              <span class="dcard__art-label">Publications</span>
+            </div>
+            <div class="dcard__face">
+              <header class="dcard__head">
+                <h3 class="dcard__title">Publications</h3>
+                <p class="dcard__sub">3 peer-reviewed papers &middot; M.S. thesis</p>
+              </header>
+              <div class="dcard__body">
+                <ul class="dcard__logos">
+                  <li><img src="assets/logos/nature-communications.svg" alt="Nature Communications" class="dlogo dlogo--natcomms" width="702" height="158" /></li>
+                  <li><img src="assets/logos/advanced-science.png" alt="Advanced Science" class="dlogo dlogo--advs" width="587" height="79" /></li>
+                  <li><img src="assets/logos/ieee.svg" alt="IEEE" class="dlogo dlogo--ieee" width="62" height="18" /></li>
+                </ul>
+                <p class="dcard__note">Including &ldquo;Imaging of macrophage accumulation in solid tumors with ultrasound&rdquo;, <em>Nature Communications</em> (2025).</p>
+              </div>
+            </div>
+            <footer class="dcard__foot">
+              <svg class="dcard__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h7"/></svg>
+              <span class="dcard__foot-label">Publications</span>
+              <span class="dcard__foot-text">Nature Comms · Adv. Science · IEEE · Thesis</span>
+            <a class="dcard__go" href="publications.html" tabindex="-1">View details<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </footer>
+          </article>
+          <article class="dcard" data-index="2" data-href="awards.html" tabindex="0" aria-roledescription="card" aria-label="Awards">
+            <div class="dcard__art" aria-hidden="true">
+              <span class="dcard__num">03</span>
+              <svg class="dcard__art-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>
+              <span class="dcard__art-label">Awards</span>
+            </div>
+            <div class="dcard__face">
+              <header class="dcard__head">
+                <h3 class="dcard__title">Awards</h3>
+                <p class="dcard__sub">Recognition for research and communication</p>
+              </header>
+              <div class="dcard__body">
+                <div class="dcard__row dcard__row--org"><img class="dcard__logo" src="assets/logos/3mt.png" alt="Three Minute Thesis (3MT)" /><p><strong>Winner</strong><span>Three Minute Thesis, Georgia Tech</span></p></div>
+                <div class="dcard__row dcard__row--org"><img class="dcard__logo" src="assets/logos/analog-devices-white.png" alt="Analog Devices" /><p><strong>Most Informative Project, Summer &rsquo;23</strong><span>Analog Devices</span></p></div>
+              </div>
+            </div>
+            <footer class="dcard__foot">
+              <svg class="dcard__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>
+              <span class="dcard__foot-label">Awards</span>
+              <span class="dcard__foot-text">3MT winner, Georgia Tech</span>
+            <a class="dcard__go" href="awards.html" tabindex="-1">View details<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </footer>
+          </article>
+          <article class="dcard" data-index="3" data-href="experience.html" tabindex="0" aria-roledescription="card" aria-label="Experience">
+            <div class="dcard__art" aria-hidden="true">
+              <span class="dcard__num">04</span>
+              <svg class="dcard__art-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/><path d="M3 13h18"/></svg>
+              <span class="dcard__art-label">Experience</span>
+            </div>
+            <div class="dcard__face">
+              <header class="dcard__head">
+                <h3 class="dcard__title">Experience</h3>
+                <p class="dcard__sub">Los Angeles, CA</p>
+              </header>
+              <div class="dcard__body">
+                <div class="dcard__row dcard__row--org"><img class="dcard__logo" src="assets/logos/cedars-sinai-white.png" alt="Cedars-Sinai" /><p><strong>Research Data Scientist</strong><span>Cedars-Sinai Medical Center · 2024–present</span></p></div>
+                <div class="dcard__row dcard__row--org"><img class="dcard__logo" src="assets/logos/georgia-tech-white.png" alt="Georgia Tech" /><p><strong>Graduate Research Assistant</strong><span>Ultrasound Biophysics &amp; Bioengineering Lab, Georgia Tech</span></p></div>
+                <div class="dcard__row dcard__row--org"><img class="dcard__logo" src="assets/logos/analog-devices-white.png" alt="Analog Devices" /><p><strong>Signal Processing &amp; ML Intern</strong><span>Analog Devices · 2023</span></p></div>
+              </div>
+            </div>
+            <footer class="dcard__foot">
+              <svg class="dcard__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/><path d="M3 13h18"/></svg>
+              <span class="dcard__foot-label">Experience</span>
+              <span class="dcard__foot-text">Research Data Scientist, Cedars-Sinai</span>
+            <a class="dcard__go" href="experience.html" tabindex="-1">View details<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </footer>
+          </article>
+          <article class="dcard" data-index="4" data-href="projects.html" tabindex="0" aria-roledescription="card" aria-label="Projects">
+            <div class="dcard__art" aria-hidden="true">
+              <span class="dcard__num">05</span>
+              <svg class="dcard__art-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z"/></svg>
+              <span class="dcard__art-label">Projects</span>
+            </div>
+            <div class="dcard__face">
+              <header class="dcard__head">
+                <h3 class="dcard__title">Projects</h3>
+                <p class="dcard__sub">Selected work</p>
+              </header>
+              <div class="dcard__body">
+                <div class="dcard__row dcard__row--org"><span class="dcard__logo dcard__logo--icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-6 4 12 3-9 2 3h5"/></svg></span><p><strong>Cell Trafficking with Super-Resolution Ultrasound</strong><span>Medical imaging</span></p></div>
+                <div class="dcard__row dcard__row--org"><span class="dcard__logo dcard__logo--icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4a3 3 0 0 0-3 3 3 3 0 0 0-3 4 3 3 0 0 0 1 5 3 3 0 0 0 3 3 2 2 0 0 0 2 1V4z"/><path d="M14 4a3 3 0 0 1 3 3 3 3 0 0 1 3 4 3 3 0 0 1-1 5 3 3 0 0 1-3 3 2 2 0 0 1-2 1V4z"/></svg></span><p><strong>Computer-Aided Diagnosis of Brain Tumors</strong><span>Deep learning</span></p></div>
+                <div class="dcard__row dcard__row--org"><span class="dcard__logo dcard__logo--icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12m0 0-3-3m3 3-3 3M8 17h12m0 0-3-3m3 3-3 3"/></svg></span><p><strong>USCA Optical Flow Estimation</strong><span>Computer vision</span></p></div>
+                <div class="dcard__row dcard__row--org"><span class="dcard__logo dcard__logo--icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v10H9l-4 4z"/><path d="M9 9h6M9 12h4"/></svg></span><p><strong>Shakespearean GPT</strong><span>Language models</span></p></div>
+              </div>
+            </div>
+            <footer class="dcard__foot">
+              <svg class="dcard__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z"/></svg>
+              <span class="dcard__foot-label">Projects</span>
+              <span class="dcard__foot-text">9 projects &middot; code on GitHub</span>
+            <a class="dcard__go" href="projects.html" tabindex="-1">View details<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </footer>
+          </article>
+        </div>
+        <div class="deck__nav">
+          <button type="button" class="deck__btn" data-dir="-1" aria-label="Previous card">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <p class="deck__count"><span class="deck__current">01</span> / 05</p>
+          <button type="button" class="deck__btn" data-dir="1" aria-label="Next card">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <p class="deck__hint">Tap a card to bring it forward, tap again to open it</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= SKILLS ======================= -->
+  <section class="section skills" id="skills" aria-labelledby="skills-title">
+    <div class="section__bg" aria-hidden="true"></div>
+    <div class="skills__layout">
+      <div class="skills__aside">
+        <header class="skills__head on-scroll">
+          <h2 class="skills__display" id="skills-title">Skills<span aria-hidden="true">.</span></h2>
+          <p class="skills__intro">The tools, methods, and technologies behind my research. Select any skill to see how I use it.</p>
+        </header>
+
+        <nav class="skills__index on-scroll" aria-label="Skills by category">
+          <!-- Category lists are generated in script.js -->
+        </nav>
+      </div>
+
+      <div class="skills__stage">
+        <div class="marquee on-scroll" id="skills-marquee">
+          <!-- Pill rows are generated in script.js -->
+        </div>
+
+        <div class="skill-panel" id="skill-panel" role="region" aria-live="polite" aria-label="Skill details">
+          <div class="skill-panel__inner">
+            <div class="skill-panel__card"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= CONTACT ======================= -->
+  <section class="section contact" id="contact" aria-labelledby="contact-title">
+    <div class="section__bg" aria-hidden="true"></div>
+    <div class="container contact__grid">
+      <div class="contact__intro">
+        <header class="on-scroll">
+          <h2 class="contact__title" id="contact-title">Contact me<span aria-hidden="true">.</span></h2>
+          <p class="contact__text">If you are interested in working with me or have any questions, please feel free to contact me using the form. I will get back to you as soon as possible.</p>
+        </header>
+
+        <ul class="contact__social on-scroll" aria-label="Elsewhere">
+          <li><a href="mailto:ppremdas.work@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>ppremdas.work@gmail.com</span></a></li>
+          <li><a href="https://www.linkedin.com/in/pranav-premdas" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 11-.01 5 2.5 2.5 0 01.01-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6V21h-4v-5.07c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21h-4z"/></svg></a></li>
+          <li><a href="https://github.com/ppremdas3" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></li>
+          <li><a href="https://www.instagram.com/__wakkade07/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a></li>
+        </ul>
+
+        <div class="contact__stage on-scroll" id="contact-stage">
+          <canvas id="avatar" aria-label="Animated 3D figure of Pranav pointing at the contact form" role="img"></canvas>
+          <p class="contact__bubble" id="avatar-bubble" aria-hidden="true">Say hi! <span>&rarr;</span></p>
+        </div>
+      </div>
+
+      <form class="contact__form on-scroll" id="contact-form" novalidate>
+        <div class="field">
+          <label for="cf-name">Name</label>
+          <input id="cf-name" name="name" type="text" autocomplete="name" required placeholder="Your name" />
+        </div>
+        <div class="field">
+          <label for="cf-email">Email</label>
+          <input id="cf-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="cf-phone">Phone <small>(optional)</small></label>
+          <input id="cf-phone" name="phone" type="tel" autocomplete="tel" placeholder="+1 (555) 000-0000" />
+        </div>
+        <div class="field">
+          <label for="cf-message">Message</label>
+          <textarea id="cf-message" name="message" rows="5" required placeholder="What would you like to talk about?"></textarea>
+        </div>
+        <button class="btn btn--primary contact__send" type="submit">
+          Send Message
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
+        </button>
+        <p class="contact__status" id="contact-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <div class="container"><p>&copy; Pranav Premdas &middot; Research ML Engineer</p></div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+  <script type="module" src="avatar.js"></script>
+</body>
+</html>
