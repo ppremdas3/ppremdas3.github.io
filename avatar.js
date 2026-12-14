@@ -235,9 +235,10 @@ function initContact() {
   const form = document.getElementById("contact-form");
 
   const { renderer, scene } = makeScene(canvas);
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
-  camera.position.set(0, 1.08, 4.3);
-  camera.lookAt(0, 0.99, 0);
+  // framed so the front edge of the floor rings stays inside the canvas
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+  camera.position.set(0, 1.08, 4.6);
+  camera.lookAt(0, 0.92, 0);
 
   const { root, body, torso, head, legs, relaxed, pointer, eyes } = buildFigure(scene, true);
 
@@ -302,7 +303,7 @@ function initContact() {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     // keep the whole figure in frame on narrow stages
-    camera.position.z = width / height < 0.75 ? 5.2 : 4.3;
+    camera.position.z = width / height < 0.75 ? 5.4 : 4.6;
     camera.updateProjectionMatrix();
     computeAim();
   }
