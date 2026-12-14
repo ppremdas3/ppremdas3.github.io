@@ -446,11 +446,11 @@
       panel.classList.add("is-open");
       panel.classList.remove("is-swapping");
     };
+    show();
     if (swapping && !reduceMotion) {
-      panel.classList.add("is-swapping");
-      setTimeout(show, 160);
-    } else {
-      show();
+      // quick cross-fade of the new content, with no wait before it appears
+      const card = panel.querySelector(".skill-panel__card");
+      card && card.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
     }
     syncActive();
     // on small screens bring the panel into view
@@ -559,7 +559,7 @@
   const counter = deck.querySelector(".deck__current");
   let order = cards.map((_, i) => i); // front → back
 
-  function render(risingIndex = null) {
+  function render() {
     order.forEach((cardIndex, depth) => {
       const card = cards[cardIndex];
       card.style.setProperty("--d", depth);
@@ -570,34 +570,24 @@
       else card.removeAttribute("aria-current");
     });
     counter.textContent = String(order[0] + 1).padStart(2, "0");
-    if (risingIndex !== null) {
-      const c = cards[risingIndex];
-      c.classList.remove("is-rising");
-      void c.offsetWidth; // restart the animation
-      c.classList.add("is-rising");
-    }
   }
-
-  cards.forEach((c) =>
-    c.addEventListener("animationend", () => c.classList.remove("is-rising"))
-  );
 
   function bringToFront(i) {
     if (order[0] === i) return;
     order = [i, ...order.filter((x) => x !== i)];
-    render(i);
+    render();
   }
 
   function step(dir) {
     order = dir > 0 ? [...order.slice(1), order[0]] : [order[order.length - 1], ...order.slice(0, -1)];
-    render(order[0]);
+    render();
   }
 
   /* ---------- Click / tap and keyboard focus ---------- */
   // A tap on a card behind brings it forward; a tap on the card that was
   // already in front opens its section page. "Was in front" is read on
   // pointerdown, before focus (which also brings a card forward) runs.
-  let swiped = false;
+  let dragEndedAt = -1e9; // a drag must not also count as a tap
   let downOnFront = false;
   stage.addEventListener("pointerdown", (e) => {
     const card = e.target.closest(".dcard");
@@ -609,8 +599,7 @@
   }
 
   stage.addEventListener("click", (e) => {
-    if (swiped) {
-      swiped = false;
+    if (performance.now() - dragEndedAt < 350) {
       e.preventDefault();
       return;
     }
@@ -643,22 +632,59 @@
     btn.addEventListener("click", () => step(Number(btn.dataset.dir)))
   );
 
-  /* ---------- Swipe on touch screens ---------- */
-  let touchStart = null;
+  /* ---------- Drag the front card (finger, pen or mouse) ----------
+     The card follows the pointer 1:1 from the moment it is grabbed. On
+     release, its velocity is projected forward (like a scroll deceleration)
+     to decide whether it flips to the next card or settles back, and the
+     settle starts from wherever it was let go, so it can be grabbed again
+     mid-flight. */
+  const project = (v, d = 0.99) => (v / 1000) * d / (1 - d); // px/s → px still to travel
+  const rubberband = (over, dim, k = 0.55) => (over * dim * k) / (dim + k * Math.abs(over));
+  let drag = null;
+
   stage.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "touch") touchStart = { x: e.clientX, y: e.clientY };
+    if (e.button !== 0 || e.target.closest(".dcard__go")) return;
+    const card = cards[order[0]];
+    if (!card.contains(e.target)) return;
+    drag = { card, id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, axis: null, hist: [] };
   });
-  stage.addEventListener("pointerup", (e) => {
-    if (!touchStart || e.pointerType !== "touch") return;
-    const dx = e.clientX - touchStart.x;
-    const dy = e.clientY - touchStart.y;
-    touchStart = null;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-      swiped = true;
-      setTimeout(() => (swiped = false), 400);
-      step(dx < 0 ? 1 : -1);
+
+  stage.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x0;
+    const dy = e.clientY - drag.y0;
+    if (!drag.axis) {
+      if (Math.hypot(dx, dy) < 10) return; // small dead zone before choosing a direction
+      drag.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (drag.axis === "y") { drag = null; return; } // vertical: let the page scroll
+      stage.setPointerCapture(e.pointerId);
+      drag.card.classList.add("is-dragging");
     }
+    drag.dx = dx;
+    drag.hist.push({ x: e.clientX, t: e.timeStamp });
+    while (drag.hist.length > 2 && e.timeStamp - drag.hist[0].t > 100) drag.hist.shift();
+    // past ~60% of the card the pull softens instead of stopping dead
+    const w = drag.card.offsetWidth;
+    const lim = w * 0.6;
+    const shown = Math.abs(dx) <= lim ? dx : Math.sign(dx) * (lim + rubberband(Math.abs(dx) - lim, w));
+    drag.card.style.transform = `translate3d(${shown}px, 0, 0) rotate(${shown * 0.025}deg)`;
   });
+
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    if (!d.axis) return; // it was a tap
+    dragEndedAt = performance.now();
+    const h = d.hist;
+    const v = h.length > 1 ? ((h[h.length - 1].x - h[0].x) / Math.max(1, h[h.length - 1].t - h[0].t)) * 1000 : 0;
+    const landing = d.dx + project(v);
+    d.card.classList.remove("is-dragging");
+    d.card.style.transform = ""; // settle from where it was released
+    if (Math.abs(landing) > d.card.offsetWidth * 0.35) step(landing < 0 ? 1 : -1);
+  }
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
 
   render();
 })();
@@ -675,8 +701,26 @@
   const TO = "ppremdas.work@gmail.com";
   const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
+  // validate each field inline once the visitor has left it
+  const fieldOk = (el) => {
+    const v = el.value.trim();
+    if (el.name === "email") return emailOk(v);
+    if (el.name === "name" || el.name === "message") return v.length > 0;
+    return true;
+  };
+  const mark = (el) => {
+    const bad = !fieldOk(el);
+    el.closest(".field")?.classList.toggle("is-invalid", bad);
+    el.setAttribute("aria-invalid", String(bad));
+  };
+  form.addEventListener("focusout", (e) => {
+    const el = e.target;
+    if (el.name && el.value.trim() !== "") { el.dataset.touched = "1"; mark(el); }
+  });
   form.addEventListener("input", (e) => {
-    e.target.closest(".field")?.classList.remove("is-invalid");
+    const el = e.target;
+    if (el.dataset.touched) mark(el);
+    else el.closest(".field")?.classList.remove("is-invalid");
   });
 
   form.addEventListener("submit", (e) => {
@@ -712,5 +756,26 @@
     status.textContent = "Thanks for reaching out! Your email app should open with the message ready to send.";
     form.reset();
     window.dispatchEvent(new CustomEvent("contact:sent"));
+  });
+})();
+
+/* ==========================================================
+   Floating nav: show where you are
+   ========================================================== */
+(() => {
+  const links = [...document.querySelectorAll(".site-nav a[data-section]")];
+  if (!links.length) return;
+  const byId = Object.fromEntries(links.map((a) => [a.dataset.section, a]));
+  const visible = new Map();
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => visible.set(en.target.id, en.intersectionRatio));
+    let best = null, ratio = 0;
+    visible.forEach((r, id) => { if (r > ratio) { ratio = r; best = id; } });
+    links.forEach((a) => a.toggleAttribute("aria-current", false));
+    if (best && byId[best] && ratio > 0.15) byId[best].setAttribute("aria-current", "true");
+  }, { threshold: [0, 0.15, 0.3, 0.5, 0.75, 1] });
+  ["home", "about", "skills", "contact"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) io.observe(el);
   });
 })();

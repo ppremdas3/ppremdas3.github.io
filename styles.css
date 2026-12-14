@@ -149,12 +149,7 @@ a {
   border-radius: 50%;
   background: radial-gradient(circle, rgba(47, 140, 255, 0.55), rgba(34, 211, 238, 0.15) 45%, transparent 70%);
   filter: blur(30px);
-  animation: glowPulse 6s ease-in-out infinite alternate;
-}
-
-@keyframes glowPulse {
-  from { opacity: 0.7; scale: 0.95; }
-  to   { opacity: 1;   scale: 1.05; }
+  opacity: 0.85;
 }
 
 .hero__ring {
@@ -237,11 +232,6 @@ a {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: shimmer 6s linear infinite;
-}
-
-@keyframes shimmer {
-  to { background-position: 200% center; }
 }
 
 /* Title */
@@ -293,7 +283,7 @@ a {
   font-weight: 600;
   border-radius: 12px;
   transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease,
-              background-color 0.25s ease, border-color 0.25s ease;
+              background-color 0.25s ease, border-color 0.25s ease, scale 0.2s var(--ease-out);
 }
 
 .btn:focus-visible {
@@ -311,13 +301,15 @@ a {
   transition: transform 0.25s var(--ease-out);
 }
 
-.btn--primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 40px -8px rgba(47, 140, 255, 0.8);
-}
+@media (hover: hover) {
+  .btn--primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 40px -8px rgba(47, 140, 255, 0.8);
+  }
 
-.btn--primary:hover svg {
-  transform: translateX(4px);
+  .btn--primary:hover svg {
+    transform: translateX(4px);
+  }
 }
 
 .btn--ghost {
@@ -327,10 +319,12 @@ a {
   backdrop-filter: blur(8px);
 }
 
-.btn--ghost:hover {
-  transform: translateY(-2px);
-  border-color: var(--blue-400);
-  background: rgba(47, 140, 255, 0.1);
+@media (hover: hover) {
+  .btn--ghost:hover {
+    transform: translateY(-2px);
+    border-color: var(--blue-400);
+    background: rgba(47, 140, 255, 0.1);
+  }
 }
 
 /* Scroll indicator */
@@ -405,7 +399,9 @@ a {
   *::before,
   *::after {
     animation: none !important;
-    transition: none !important;
+    /* no movement, but colour and opacity still cross-fade so feedback stays */
+    transition-property: opacity, color, background-color, border-color, box-shadow !important;
+    transition-duration: 0.2s !important;
   }
   .reveal { opacity: 1; transform: none; }
 }
@@ -587,8 +583,9 @@ a {
   transform:
     translate3d(calc(var(--d) * -9px), calc(var(--d) * var(--peek)), 0)
     rotate(calc(var(--d) * 2.4deg));
-  transition: transform 0.6s var(--ease-out), box-shadow 0.3s ease, border-color 0.3s ease;
+  transition: transform 0.5s var(--ease-out), box-shadow 0.3s ease, border-color 0.3s ease, scale 0.2s var(--ease-out);
   outline: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .dcard.is-front {
@@ -600,15 +597,11 @@ a {
     0 0 0 1px rgba(47, 140, 255, 0.08);
 }
 
-/* a card being pulled forward pops slightly as it travels */
-.dcard.is-rising {
-  animation: cardRise 0.6s var(--ease-out);
-}
-
-@keyframes cardRise {
-  0%   { scale: 1; }
-  40%  { scale: 1.035; }
-  100% { scale: 1; }
+/* while the front card is dragged it follows the pointer 1:1 */
+.dcard.is-dragging {
+  transition: none;
+  cursor: grabbing;
+  user-select: none;
 }
 
 .dcard:not(.is-front):hover {
@@ -859,7 +852,7 @@ a {
   color: var(--text-100);
   background: rgba(47, 140, 255, 0.18);
   border: 1px solid rgba(77, 163, 255, 0.4);
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, scale 0.2s var(--ease-out);
 }
 
 .dcard__go svg {
@@ -896,7 +889,7 @@ a {
   border: 1px solid rgba(169, 184, 214, 0.22);
   border-radius: 50%;
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, scale 0.2s var(--ease-out);
 }
 
 .deck__btn:hover {
@@ -1144,7 +1137,7 @@ a {
   border-radius: 999px;
   cursor: pointer;
   transition: border-color 0.25s ease, background-color 0.25s ease,
-              box-shadow 0.25s ease, transform 0.25s var(--ease-out);
+              box-shadow 0.25s ease, transform 0.25s var(--ease-out), scale 0.2s var(--ease-out);
 }
 
 .pill:hover,
@@ -1280,7 +1273,7 @@ a {
   border: 1px solid rgba(169, 184, 214, 0.2);
   border-radius: 50%;
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease, transform 0.3s var(--ease-out);
+  transition: color 0.2s ease, border-color 0.2s ease, transform 0.3s var(--ease-out), scale 0.2s var(--ease-out);
 }
 
 .skill-panel__close:hover {
@@ -1382,7 +1375,6 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .on-scroll { opacity: 1; transform: none; }
   .dcard { transition: none; }
-  .dcard.is-rising { animation: none; }
   /* no drifting: let visitors scroll each row instead */
   .marquee__row { overflow-x: auto; }
 }
@@ -1431,7 +1423,7 @@ a {
   color: var(--text-300);
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(169, 184, 214, 0.18);
-  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.3s var(--ease-out);
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.3s var(--ease-out), scale 0.2s var(--ease-out);
 }
 
 .contact__social svg { width: 18px; height: 18px; flex: none; }
@@ -1650,3 +1642,115 @@ a {
 }
 
 .hero__buddy.is-unavailable { display: none; }
+
+/* ==========================================================
+   Apple-style foundations
+   ========================================================== */
+
+/* Press feedback lands on pointer-down, instantly */
+.btn, .deck__btn, .pill, .contact__social a, .skill-panel__close,
+.dcard__go, .skills__link, .site-nav a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.btn:active, .deck__btn:active, .pill:active, .contact__social a:active,
+.skill-panel__close:active, .dcard__go:active, .site-nav a:active {
+  scale: 0.96;
+  transition-duration: 80ms;
+}
+
+.dcard:not(.is-front):not(.is-dragging):active {
+  scale: 0.985;
+  transition-duration: 80ms;
+}
+
+body { font-optical-sizing: auto; }
+
+/* Sections land below the floating nav when jumped to */
+section[id] { scroll-margin-top: 4.5rem; }
+
+/* ---------- Floating translucent nav (wayfinding) ---------- */
+.site-nav {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: rgba(10, 20, 40, 0.55);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(169, 184, 214, 0.12);
+  border-top-color: rgba(255, 255, 255, 0.16); /* light catching the top edge */
+  box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.8);
+}
+
+.site-nav ul {
+  display: flex;
+  gap: 0.15rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-nav a {
+  display: block;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: var(--text-300);
+  transition: color 0.2s ease, background-color 0.2s ease, scale 0.2s var(--ease-out);
+}
+
+.site-nav__brand {
+  margin-right: 0.15rem;
+  color: var(--text-100) !important;
+  font-weight: 700 !important;
+}
+
+.site-nav a[aria-current="true"] {
+  color: var(--text-100);
+  background: rgba(47, 140, 255, 0.2);
+}
+
+@media (hover: hover) {
+  .site-nav a:hover { color: var(--text-100); }
+}
+
+.site-nav a:focus-visible {
+  outline: 2px solid var(--cyan-400);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .site-nav { top: 10px; }
+  .site-nav .site-nav__brand { display: none; }
+  .site-nav a { padding: 0.45rem 0.75rem; font-size: 0.82rem; }
+}
+
+/* ---------- Accessibility: transparency and contrast preferences ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  .site-nav, .btn--ghost, .hero__eyebrow, .skill-panel__card, .contact__form,
+  .contact__bubble, .hero__hi, .about__lead {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .site-nav { background: #0c1830; }
+  .skill-panel__card, .contact__form { background: #0d1a34; }
+  .contact__bubble, .hero__hi { background: #12305e; }
+}
+
+@media (prefers-contrast: more) {
+  .site-nav, .skill-panel__card, .contact__form, .dcard, .pill, .btn--ghost {
+    border-color: rgba(200, 214, 240, 0.7) !important;
+  }
+  .site-nav, .skill-panel__card, .contact__form { background: #08122a; }
+  .site-nav a, .contact__text, .skills__intro, .about__intro { color: var(--text-100); }
+}

@@ -316,7 +316,7 @@ function initContact() {
   }, { passive: true });
 
   canvas.addEventListener("pointerdown", (e) => {
-    drag = { x: e.clientX, spin, moved: false };
+    drag = { x: e.clientX, spin, moved: false, hist: [{ x: e.clientX, t: e.timeStamp }] };
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener("pointermove", (e) => {
@@ -324,9 +324,17 @@ function initContact() {
     const dx = e.clientX - drag.x;
     if (Math.abs(dx) > 4) drag.moved = true;
     spin = drag.spin + dx * 0.012;
+    drag.hist.push({ x: e.clientX, t: e.timeStamp });
+    while (drag.hist.length > 2 && e.timeStamp - drag.hist[0].t > 100) drag.hist.shift();
   });
   canvas.addEventListener("pointerup", () => {
     if (drag && !drag.moved) setMode("wave"); // a tap says hi
+    if (drag && drag.moved) {
+      // hand the flick's speed to the spring so the spin carries on before settling
+      const h = drag.hist;
+      const pxPerMs = h.length > 1 ? (h[h.length - 1].x - h[0].x) / Math.max(1, h[h.length - 1].t - h[0].t) : 0;
+      spinVel = pxPerMs * 0.012 * 16.7; // radians per frame
+    }
     drag = null;
   });
 

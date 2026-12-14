@@ -13,6 +13,16 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <nav class="site-nav" aria-label="Main">
+    <a class="site-nav__brand" href="#home" data-section="home">Pranav Premdas</a>
+    <ul>
+      <li><a href="#about" data-section="about">About</a></li>
+      <li><a href="#skills" data-section="skills">Skills</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="#contact" data-section="contact">Contact</a></li>
+    </ul>
+  </nav>
+
   <section class="hero" id="home">
     <!-- Animated background layers -->
     <div class="hero__gradient" aria-hidden="true"></div>
@@ -227,7 +237,7 @@
           <button type="button" class="deck__btn" data-dir="1" aria-label="Next card">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <p class="deck__hint">Tap a card to bring it forward, tap again to open it</p>
+          <p class="deck__hint">Drag or tap to flip through, tap the front card to open it</p>
         </div>
       </div>
     </div>

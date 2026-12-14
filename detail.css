@@ -39,10 +39,25 @@
   top: 0;
   z-index: 10;
   background: rgba(5, 11, 26, 0.72);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(169, 184, 214, 0.08);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
+
+/* scroll edge: a soft fade where content slides under the bar, only once it does */
+.dp-top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 18px;
+  background: linear-gradient(rgba(5, 11, 26, 0.55), transparent);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.is-scrolled .dp-top::after { opacity: 1; }
 
 .dp-top__inner {
   display: flex;
@@ -59,7 +74,7 @@
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--text-300);
-  transition: color 0.2s ease;
+  transition: color 0.2s ease, scale 0.2s var(--ease-out);
 }
 
 .dp-back svg {
@@ -89,7 +104,7 @@
   font-weight: 500;
   color: var(--text-500);
   border: 1px solid transparent;
-  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, scale 0.2s var(--ease-out);
 }
 
 .dp-tabs a:hover { color: var(--text-100); }
@@ -421,7 +436,7 @@
   color: var(--text-100);
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(169, 184, 214, 0.2);
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, scale 0.2s var(--ease-out);
   overflow-wrap: anywhere;
 }
 
@@ -476,7 +491,7 @@
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(169, 184, 214, 0.12);
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, scale 0.2s var(--ease-out);
 }
 
 .dp-pager a:hover {
@@ -534,4 +549,28 @@
 @media (prefers-reduced-motion: reduce) {
   .dp-bg { animation: none; }
   .dp-entry, .dp-entry:hover { transition: none; transform: none; }
+}
+
+/* ---------- Press feedback, hover only where hover exists ---------- */
+.dp-action, .dp-pager a, .dp-tabs a, .dp-back {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.dp-action:active, .dp-pager a:active, .dp-tabs a:active, .dp-back:active {
+  scale: 0.97;
+}
+
+@media (hover: none) {
+  .dp-entry:hover { transform: none; }
+}
+
+/* ---------- Transparency and contrast preferences ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  .dp-top { background: #0a1428; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+@media (prefers-contrast: more) {
+  .dp-top { background: #050b1a; border-bottom: 1px solid rgba(200, 214, 240, 0.6); }
+  .dp-entry, .dp-action, .dp-pager a { border-color: rgba(200, 214, 240, 0.6); }
 }
