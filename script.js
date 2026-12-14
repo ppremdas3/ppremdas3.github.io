@@ -657,8 +657,9 @@
       if (Math.hypot(dx, dy) < 10) return; // small dead zone before choosing a direction
       drag.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
       if (drag.axis === "y") { drag = null; return; } // vertical: let the page scroll
-      stage.setPointerCapture(e.pointerId);
+      try { stage.setPointerCapture(e.pointerId); } catch (_) { /* pointer already gone */ }
       drag.card.classList.add("is-dragging");
+      stage.classList.add("is-pulling");
     }
     drag.dx = dx;
     drag.hist.push({ x: e.clientX, t: e.timeStamp });
@@ -668,6 +669,9 @@
     const lim = w * 0.6;
     const shown = Math.abs(dx) <= lim ? dx : Math.sign(dx) * (lim + rubberband(Math.abs(dx) - lim, w));
     drag.card.style.transform = `translate3d(${shown}px, 0, 0) rotate(${shown * 0.025}deg)`;
+    // pulling toward the next card lifts the stack behind it, in step with the drag
+    const pull = dx < 0 ? Math.min(1, -dx / (w * 0.9)) : 0;
+    stage.style.setProperty("--pull", pull.toFixed(3));
   });
 
   function endDrag(e) {
@@ -681,6 +685,9 @@
     const landing = d.dx + project(v);
     d.card.classList.remove("is-dragging");
     d.card.style.transform = ""; // settle from where it was released
+    // the cards behind settle from their lifted positions too
+    stage.classList.remove("is-pulling");
+    stage.style.removeProperty("--pull");
     if (Math.abs(landing) > d.card.offsetWidth * 0.35) step(landing < 0 ? 1 : -1);
   }
   stage.addEventListener("pointerup", endDrag);

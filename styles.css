@@ -580,9 +580,12 @@ a {
   cursor: pointer;
   z-index: calc(10 - var(--d));
   transform-origin: 90% 0%;
+  /* --dd is the visual depth: it equals --d, except while the front card is
+     dragged away, when the cards behind rise toward the front with the drag */
+  --dd: var(--d);
   transform:
-    translate3d(calc(var(--d) * -9px), calc(var(--d) * var(--peek)), 0)
-    rotate(calc(var(--d) * 2.4deg));
+    translate3d(calc(var(--dd) * -9px), calc(var(--dd) * var(--peek)), 0)
+    rotate(calc(var(--dd) * 2.4deg));
   transition: transform 0.5s var(--ease-out), box-shadow 0.3s ease, border-color 0.3s ease, scale 0.2s var(--ease-out);
   outline: none;
   -webkit-tap-highlight-color: transparent;
@@ -595,6 +598,13 @@ a {
     0 1px 0 rgba(255, 255, 255, 0.06) inset,
     0 30px 60px -24px rgba(0, 0, 0, 0.9),
     0 0 0 1px rgba(47, 140, 255, 0.08);
+}
+
+/* Hint where the gesture is going: as the front card is pulled away, the
+   cards behind move up by the same fraction, tracking the drag with no lag */
+.deck__stage.is-pulling .dcard:not(.is-front) {
+  --dd: calc(var(--d) - var(--pull, 0));
+  transition: none;
 }
 
 /* while the front card is dragged it follows the pointer 1:1 */
@@ -755,6 +765,7 @@ a {
 .dcard__row span {
   font-size: 0.72rem;
   line-height: 1.35;
+  letter-spacing: 0.01em;
   color: var(--text-300);
 }
 
@@ -1212,6 +1223,7 @@ a {
 
 .skill-panel__card {
   position: relative;
+  transform-origin: 50% 0;
   margin-top: 1.75rem;
   padding: 1.75rem 2rem 2rem;
   border-radius: 20px;
@@ -1220,7 +1232,7 @@ a {
   backdrop-filter: blur(12px);
   box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
   opacity: 0;
-  transform: translateY(-8px);
+  transform: translateY(-8px) scale(0.985);
   transition: opacity 0.35s ease, transform 0.45s var(--ease-out);
 }
 
@@ -1229,11 +1241,6 @@ a {
   transform: none;
 }
 
-.skill-panel.is-swapping .skill-panel__card {
-  opacity: 0;
-  transform: translateY(6px);
-  transition-duration: 0.15s;
-}
 
 .skill-panel__head {
   display: grid;

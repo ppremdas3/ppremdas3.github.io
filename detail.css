@@ -211,25 +211,25 @@
   position: absolute;
   top: 8px;
   bottom: 0;
-  left: 170px;
+  left: 10.625rem;
   width: 1px;
   background: linear-gradient(var(--blue-500), rgba(47, 140, 255, 0.08));
 }
 
 .dp-item {
   display: grid;
-  grid-template-columns: 150px 1fr;
-  gap: 41px;
+  grid-template-columns: 9.375rem 1fr;
+  gap: 2.5625rem;
   position: relative;
 }
 
 .dp-item::before {
   content: "";
   position: absolute;
-  top: 22px;
-  left: 165px;
-  width: 11px;
-  height: 11px;
+  top: 1.375rem;
+  left: 10.3125rem;
+  width: 0.6875rem;
+  height: 0.6875rem;
   border-radius: 50%;
   background: var(--navy-950);
   border: 2px solid var(--blue-400);
@@ -247,18 +247,22 @@
 }
 
 /* ---------- Entry card ---------- */
+/* The card is the heavy, opaque surface; the head tile inside is the lighter
+   layer that draws the eye. It isn't clickable, so it doesn't lift on hover;
+   it only lights up when a link inside it has keyboard focus. */
 .dp-entry {
   padding: 1.1rem 1.25rem 1.25rem;
   border-radius: 14px;
-  background: linear-gradient(180deg, rgba(15, 30, 61, 0.7), rgba(10, 20, 40, 0.7));
+  background: linear-gradient(180deg, #0f1e3d, #0a1530);
   border: 1px solid rgba(169, 184, 214, 0.12);
-  box-shadow: 0 20px 40px -28px rgba(0, 0, 0, 0.8);
-  transition: border-color 0.3s ease, transform 0.4s var(--ease-out);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 24px 44px -30px rgba(0, 0, 0, 0.9);
+  transition: border-color 0.3s ease;
 }
 
-.dp-entry:hover {
-  border-color: rgba(77, 163, 255, 0.32);
-  transform: translateY(-2px);
+.dp-entry:focus-within {
+  border-color: rgba(77, 163, 255, 0.35);
 }
 
 /* Head tile: logo | divider | title (the 3MT tile style) */
@@ -270,6 +274,7 @@
   border-radius: 10px;
   background: linear-gradient(90deg, rgba(47, 140, 255, 0.14), rgba(47, 140, 255, 0.03));
   border: 1px solid rgba(77, 163, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .dp-logo {
@@ -314,6 +319,7 @@
   gap: 0.35rem 1rem;
   margin-top: 0.15rem;
   font-size: 0.78rem;
+  letter-spacing: 0.01em;
   color: var(--text-500);
 }
 
@@ -494,9 +500,18 @@
   transition: border-color 0.2s ease, background-color 0.2s ease, scale 0.2s var(--ease-out);
 }
 
-.dp-pager a:hover {
-  border-color: rgba(77, 163, 255, 0.4);
-  background: rgba(47, 140, 255, 0.06);
+.dp-arrow {
+  display: inline-block;
+  transition: translate 0.25s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .dp-pager a:hover {
+    border-color: rgba(77, 163, 255, 0.4);
+    background: rgba(47, 140, 255, 0.06);
+  }
+  .dp-pager a:hover .dp-arrow { translate: -4px 0; }
+  .dp-pager a.is-next:hover .dp-arrow { translate: 4px 0; }
 }
 
 .dp-pager small {
@@ -528,7 +543,7 @@
   .dp-badge { width: 64px; height: 80px; }
   .dp-badge svg { width: 28px; height: 28px; }
 
-  .dp-timeline::before { left: 5px; }
+  .dp-timeline::before { left: 0.3125rem; }
   .dp-item { grid-template-columns: 1fr; gap: 0.4rem; padding-left: 1.75rem; }
   .dp-item::before { top: 3px; left: 0; }
   .dp-when { padding-top: 0; text-align: left; }
@@ -548,7 +563,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dp-bg { animation: none; }
-  .dp-entry, .dp-entry:hover { transition: none; transform: none; }
+  .dp-arrow { transition: none; }
 }
 
 /* ---------- Press feedback, hover only where hover exists ---------- */
@@ -561,9 +576,6 @@
   scale: 0.97;
 }
 
-@media (hover: none) {
-  .dp-entry:hover { transform: none; }
-}
 
 /* ---------- Transparency and contrast preferences ---------- */
 @media (prefers-reduced-transparency: reduce) {
