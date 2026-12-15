@@ -207,16 +207,48 @@ function buildFigure(scene, pointing) {
     mesh(new THREE.CapsuleGeometry(0.054, 0.19, 6, 14), M.sweater, elbow, [0, -0.12, 0]);
     mesh(new THREE.CylinderGeometry(0.05, 0.047, 0.05, 16), M.sweaterRib, elbow, [0, -0.245, 0]);
     const hand = group(elbow, [0, -0.29, 0]);
-    mesh(new THREE.SphereGeometry(0.045, 16, 12), M.skin, hand, [0, -0.035, 0], [0, 0, 0], [0.82, 1.05, 0.6]);
-    // thumb
-    mesh(new THREE.CapsuleGeometry(0.012, 0.035, 4, 8), M.skin, hand, [0.03 * -side, -0.04, 0.02], [0.3, 0, 0.5 * side]);
-    if (pointing) {
-      mesh(new THREE.CapsuleGeometry(0.012, 0.065, 4, 10), M.skin, hand, [0.005 * side, -0.105, 0.004]);
-      // curled fingers
-      mesh(new THREE.SphereGeometry(0.03, 12, 10), M.skin, hand, [-0.008 * side, -0.07, 0.012], [0, 0, 0], [0.9, 0.8, 0.8]);
-    } else {
-      mesh(new THREE.SphereGeometry(0.034, 12, 10), M.skin, hand, [0, -0.075, 0.008], [0, 0, 0], [0.9, 0.9, 0.8]);
+    // palm: thin across the hand, facing the body (fingers curl toward -side)
+    // wrist, tucked up into the cuff so there is no gap
+    mesh(new THREE.CylinderGeometry(0.03, 0.028, 0.06, 14), M.skin, hand, [0, 0.012, 0], [0, 0, 0], [0.8, 1, 1]);
+    mesh(new THREE.SphereGeometry(0.05, 18, 14), M.skin, hand, [0, -0.032, 0], [0, 0, 0], [0.5, 0.95, 0.88]);
+    const fingers = [];
+    const segGeo = (r, len) => new THREE.CapsuleGeometry(r, len, 4, 10);
+    // index (front, by the thumb) to little finger
+    const F = [
+      { z: 0.022, l1: 0.026, l2: 0.02, r: 0.0095 },
+      { z: 0.0075, l1: 0.029, l2: 0.022, r: 0.0098 },
+      { z: -0.0075, l1: 0.027, l2: 0.021, r: 0.0094 },
+      { z: -0.021, l1: 0.022, l2: 0.017, r: 0.0085 },
+    ];
+    F.forEach((f, i) => {
+      const base = group(hand, [0, -0.068, f.z * 1.1]);
+      base.rotation.x = (i - 1.5) * -0.06; // fan out slightly
+      mesh(segGeo(f.r, f.l1), M.skin, base, [0, -f.l1 / 2 - f.r * 0.3, 0]);
+      const tip = group(base, [0, -f.l1 - f.r * 0.6, 0]);
+      mesh(segGeo(f.r * 0.92, f.l2), M.skin, tip, [0, -f.l2 / 2, 0]);
+      fingers.push({ base, tip });
+    });
+    // thumb: from the front of the palm, angled forward and down
+    const thumb = group(hand, [-0.006 * side, -0.022, 0.03]);
+    thumb.rotation.set(-0.55, 0, -0.35 * side);
+    mesh(segGeo(0.0105, 0.02), M.skin, thumb, [0, -0.014, 0]);
+    const thumbTip = group(thumb, [0, -0.03, 0]);
+    thumbTip.rotation.z = -0.3 * side;
+    mesh(segGeo(0.0095, 0.016), M.skin, thumbTip, [0, -0.01, 0]);
+
+    // curl: 0 = open hand, 1 = fist. pointing keeps the index finger straight.
+    function setCurl(c, open = 0) {
+      fingers.forEach(({ base, tip }, i) => {
+        const straight = pointing && i === 0; // the pointing finger stays straight
+        const k = straight ? 0 : pointing ? 1 : c;
+        const rest = straight ? 0 : 1;
+        base.rotation.z = -side * (0.15 * rest + k * 1.25) * (1 - open);
+        tip.rotation.z = -side * (0.2 * rest + k * 1.45) * (1 - open);
+      });
+      thumbTip.rotation.z = -side * (0.3 + (pointing ? 0.6 : c * 0.4));
     }
+    setCurl(0.3);
+    hand.userData.setCurl = setCurl;
     return { shoulder, elbow, hand };
   }
   const relaxed = makeArm(-1, false);
@@ -476,7 +508,7 @@ function initHero() {
   const hi = document.getElementById("hero-hi");
 
   // Top of the shoulder on the right of the photo (the top of the shirt), as a fraction of the image.
-  const ANCHOR = { x: 0.82, y: 0.8 };
+  const ANCHOR = { x: 0.84, y: 0.838 }; // measured from the photo: the shoulder top here
   const SEAT = new THREE.Vector3(0, 0.862, 0.03); // underside of the jeans when seated
   const HEAD_TOP = new THREE.Vector3(0, 2.0, 0);
 
@@ -487,6 +519,7 @@ function initHero() {
 
   const { root, body, torso, head, legs, relaxed, pointer, eyes } = buildFigure(scene, false);
   root.rotation.y = -0.22; // turned a little toward the text
+  root.rotation.z = -0.07; // settle into the shoulder's slope
 
   /* ---------- Size and placement on the shoulder ---------- */
   const v = new THREE.Vector3();
@@ -512,7 +545,7 @@ function initHero() {
     camera.updateProjectionMatrix();
     root.updateMatrixWorld(true);
 
-    const seat = toPx(SEAT, w, h);
+    const seat = toPx(SEAT.clone().applyEuler(root.rotation), w, h);
     wrap.style.width = w + "px";
     wrap.style.height = h + "px";
     wrap.style.left = Math.round(ix + iw * ANCHOR.x - seat.x) + "px";
@@ -583,10 +616,15 @@ function initHero() {
     }
     relaxed.shoulder.rotation.set(rX, 0, rZ);
     relaxed.elbow.rotation.set(rElbow, 0, rElbowZ);
-    relaxed.hand.rotation.set(0, lerp(0.4, 0, Math.min(1, Math.abs(rElbowZ))), rHandZ);
+    const waving = Math.min(1, Math.abs(rElbowZ) / 1.75);
+    // palm turns to face the visitor while waving, fingers open
+    relaxed.hand.rotation.set(0, lerp(0.4, -1.45, waving), rHandZ);
+    relaxed.hand.userData.setCurl(lerp(0.45, 0, waving), waving * 0.8);
+    // left hand propped on the shoulder beside him, palm down
     pointer.shoulder.rotation.set(0.15, 0, 0.32);
     pointer.elbow.rotation.set(-0.15, 0, 0.1);
     pointer.hand.rotation.set(0, 0, 0);
+    pointer.hand.userData.setCurl(0.35);
 
     // head follows the cursor, tilted like in the photos
     const wantYaw = THREE.MathUtils.clamp(mouse.x * 0.5, -0.5, 0.45) + 0.12;
