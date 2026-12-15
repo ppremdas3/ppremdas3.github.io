@@ -1,56 +1,65 @@
 /* ==========================================================
-   Hero: particle network, rotating title, entrance reveal
+   Hero: particle field, face constellation, entrance reveal
    ========================================================== */
 (() => {
-  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* ---------- Particle network ---------- */
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hero = document.getElementById("home");
   const canvas = document.getElementById("particles");
+  const mesh = document.getElementById("hero-mesh");
+  const figure = document.getElementById("portrait");
+  if (!hero || !canvas) return;
   const ctx = canvas.getContext("2d");
-  const hero = canvas.parentElement;
+  const mctx = mesh ? mesh.getContext("2d") : null;
+
+  // Palette (rgb) from the inspiration
+  const ICE = "143, 224, 255";
+  const SKY = "92, 200, 255";
+  const LINK = "214, 236, 255";
 
   const config = {
-    density: 9000,          // px² per particle (lower = more particles)
-    maxParticles: 140,
-    linkDistance: 140,
-    mouseRadius: 180,
-    speed: 0.35,
-    color: "77, 163, 255",  // electric blue (rgb)
+    density: 9500,      // px² per particle
+    maxParticles: 150,
+    linkDistance: 130,
+    mouseRadius: 170,
+    speed: 0.28,
   };
 
   let particles = [];
-  let width = 0;
-  let height = 0;
-  let dpr = 1;
-  const mouse = { x: null, y: null };
-  const portraitImg = document.querySelector("#portrait img");
+  let width = 0, height = 0, dpr = 1;
+  const mouse = { x: null, y: null };      // hero coordinates
+  const ripples = [];
 
   class Particle {
     constructor() {
       this.x = Math.random() * width;
       this.y = Math.random() * height;
-      this.vx = (Math.random() - 0.5) * config.speed * 2;
-      this.vy = (Math.random() - 0.5) * config.speed * 2;
-      this.r = Math.random() * 1.8 + 0.6;
+      // drift velocity it always eases back to after a push
+      this.bx = (Math.random() - 0.5) * config.speed * 2;
+      this.by = (Math.random() - 0.5) * config.speed * 2;
+      this.vx = this.bx;
+      this.vy = this.by;
+      this.big = Math.random() < 0.12;           // a few larger glowing points
+      this.r = this.big ? Math.random() * 1.4 + 2 : Math.random() * 1.3 + 0.5;
+      this.a = this.big ? 0.95 : Math.random() * 0.45 + 0.4;
     }
 
     update() {
+      // pushes decay smoothly back to the drift, so a ripple never stops dead
+      this.vx = this.bx + (this.vx - this.bx) * 0.94;
+      this.vy = this.by + (this.vy - this.by) * 0.94;
       this.x += this.vx;
       this.y += this.vy;
 
-      // Wrap around edges
       if (this.x < -10) this.x = width + 10;
       if (this.x > width + 10) this.x = -10;
       if (this.y < -10) this.y = height + 10;
       if (this.y > height + 10) this.y = -10;
 
-      // Gentle push away from cursor
       if (mouse.x !== null) {
-        const dx = this.x - mouse.x;
-        const dy = this.y - mouse.y;
+        const dx = this.x - mouse.x, dy = this.y - mouse.y;
         const dist = Math.hypot(dx, dy);
         if (dist < config.mouseRadius && dist > 0) {
-          const force = (1 - dist / config.mouseRadius) * 1.2;
+          const force = (1 - dist / config.mouseRadius) * 0.9;
           this.x += (dx / dist) * force;
           this.y += (dy / dist) * force;
         }
@@ -58,11 +67,170 @@
     }
 
     draw() {
+      if (this.big) {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r * 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${SKY}, 0.12)`;
+        ctx.fill();
+      }
       ctx.beginPath();
       ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${config.color}, 0.85)`;
+      ctx.fillStyle = `rgba(${ICE}, ${this.a})`;
       ctx.fill();
     }
+  }
+
+  /* ---------- Constellation over the face ----------
+     Like a face-tracking mesh: every point sits on a landmark (hair outline,
+     hairline, temples, brow ends, eye corners, nose bridge, tip and wings,
+     cheekbones, mouth corners, lips, jaw, chin, ear), joined into a
+     triangulated wireframe. A few callout points reach out past the hair,
+     each tied to the landmark it "measures", carrying a label.
+     Coordinates are the portrait image's own pixels (1113 × 1413). */
+  const IMG_W = 1113, IMG_H = 1413;
+  const M = { l: 0.2, t: 0.06, w: 1.52, h: 1.08 }; // must match .hero__mesh
+  const NODES = [
+    [587, 25], [312, 75], [850, 88], [137, 312], [1000, 375],     // 0-4   hair outline
+    [687, 375], [725, 462], [325, 537], [900, 550],               // 5-8   hairline, forehead, temples
+    [400, 569], [625, 569], [750, 587], [887, 612],               // 9-12  brows: L outer, L inner, R inner, R outer
+    [475, 631], [587, 637], [743, 656], [837, 669],               // 13-16 eye corners
+    [668, 650], [687, 812], [612, 825], [762, 825],               // 17-20 nose bridge, tip, wings
+    [387, 750], [850, 762],                                       // 21-22 cheekbones
+    [512, 900], [650, 887], [800, 900], [662, 950],               // 23-26 mouth corners, lips
+    [312, 875], [412, 1062], [625, 1162], [837, 1050],            // 27-30 jaw, chin
+    [175, 587], [250, 825],                                       // 31-32 ear, earring
+    [1110, 100], [1200, 380], [1130, 640], [-20, 360], [1040, 230], // 33-37 callouts + hub
+  ];
+  // ordered top to bottom so the tracing reads like a scan
+  const EDGES = [
+    [1, 0], [0, 2], [1, 3], [2, 4], [0, 5], [1, 5], [2, 5], [5, 6],
+    [3, 7], [4, 8], [6, 7], [6, 8], [6, 10], [6, 11], [3, 31], [31, 7],
+    [7, 9], [8, 12], [9, 10], [11, 12], [10, 17], [11, 17],
+    [9, 13], [10, 14], [11, 15], [12, 16], [13, 14], [15, 16], [14, 17], [15, 17],
+    [13, 21], [16, 22], [7, 21], [8, 22], [17, 18], [14, 19], [15, 20], [18, 19], [18, 20],
+    [21, 19], [22, 20], [31, 32], [32, 21], [32, 27], [21, 27],
+    [19, 24], [20, 24], [19, 23], [20, 25], [23, 24], [24, 25], [23, 26], [25, 26],
+    [21, 23], [22, 25], [27, 28], [23, 28], [28, 29], [26, 29], [29, 30], [25, 30], [22, 30],
+    [2, 37], [4, 37], [37, 33], [37, 34], [12, 34], [16, 35], [22, 35], [3, 36], [31, 36],
+  ];
+  const LABELS = { 33: "ultrasound", 34: "deep learning", 35: "fluorescence", 36: "signal" };
+  const BIG = new Set([0, 13, 16, 17, 18, 29, 33, 34, 35, 36]);
+  const FACE_LAST = 32; // nodes 0-32 are on the face; the rest are callouts
+
+  let mw = 0, mh = 0, fw = 0, fh = 0;
+  const mpos = NODES.map(() => ({ x: 0, y: 0, glow: 0 }));
+  const meshMouse = { x: null, y: null };   // mesh-canvas coordinates
+  let meshStart = null;                     // when the tracing began
+  let roomRight = Infinity, roomLeft = 0;   // where labels may go, in mesh x
+
+  function sizeMesh() {
+    if (!mesh) return;
+    mw = mesh.clientWidth;
+    mh = mesh.clientHeight;
+    const ml = mesh.getBoundingClientRect().left;
+    // labels must stay inside both the canvas and the screen
+    roomLeft = Math.max(0, -ml) + 6;
+    roomRight = Math.min(mesh.clientWidth, window.innerWidth - ml) - 6;
+    fw = mw / M.w;
+    fh = mh / M.h;
+    mesh.width = mw * dpr;
+    mesh.height = mh * dpr;
+    mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function drawMesh(t) {
+    if (!mesh || !mw) return;
+    mctx.clearRect(0, 0, mw, mh);
+    const R = Math.max(90, fw * 0.25);
+    // tracing progress: edges appear one after another
+    const p = reduceMotion ? 1 : meshStart === null ? 0 : Math.min(1, (t - meshStart) / 1800);
+    if (p <= 0) return;
+
+    NODES.forEach(([ix, iy], i) => {
+      let x = (ix / IMG_W) * fw + M.l * fw;
+      let y = (iy / IMG_H) * fh + M.t * fh;
+      if (!reduceMotion) {           // slow breathing wobble
+        x += Math.sin(t * 0.0007 + i * 1.7) * fw * 0.004;
+        y += Math.cos(t * 0.0006 + i * 2.3) * fw * 0.004;
+      }
+      let near = 0;
+      if (meshMouse.x !== null) {
+        const dx = meshMouse.x - x, dy = meshMouse.y - y;
+        const d = Math.hypot(dx, dy);
+        if (d < R) {
+          near = 1 - d / R;
+          x += dx * near * 0.12;     // leans toward the cursor
+          y += dy * near * 0.12;
+        }
+      }
+      const n = mpos[i];
+      n.glow += (near - n.glow) * 0.15;
+      n.x = x; n.y = y;
+    });
+
+    const total = EDGES.length;
+    const shown = p * total;
+    // lines over the face stay faint so the face reads first; they light up
+    // near the cursor. Callout lines out to the labels stay a little stronger.
+    const settle = reduceMotion ? 1 : Math.min(1, Math.max(0, (p - 0.85) / 0.15));
+    EDGES.forEach(([a, b], k) => {
+      if (k >= shown) return;
+      const A = mpos[a], B = mpos[b];
+      const f = Math.min(1, shown - k);  // the edge being drawn grows from A to B
+      const g = Math.max(A.glow, B.glow);
+      const onFace = a <= FACE_LAST && b <= FACE_LAST;
+      // while tracing, lines are drawn bright, then settle down
+      const base = onFace ? 0.3 - settle * 0.19 : 0.34;
+      mctx.lineWidth = onFace ? 0.7 : 0.9;
+      mctx.strokeStyle = `rgba(${LINK}, ${base + g * 0.45})`;
+      mctx.beginPath();
+      mctx.moveTo(A.x, A.y);
+      mctx.lineTo(A.x + (B.x - A.x) * f, A.y + (B.y - A.y) * f);
+      mctx.stroke();
+    });
+
+    // the cursor joins the constellation
+    if (meshMouse.x !== null) {
+      mpos.forEach((n) => {
+        if (n.glow < 0.05) return;
+        mctx.strokeStyle = `rgba(${SKY}, ${n.glow * 0.6})`;
+        mctx.beginPath();
+        mctx.moveTo(n.x, n.y);
+        mctx.lineTo(meshMouse.x, meshMouse.y);
+        mctx.stroke();
+      });
+    }
+
+    const labelSize = Math.max(9, Math.round(fw * 0.022));
+    mctx.font = `500 ${labelSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    mpos.forEach((n, i) => {
+      // a point appears once an edge has reached it
+      const firstEdge = EDGES.findIndex(([a, b]) => a === i || b === i);
+      if (firstEdge >= shown) return;
+      const big = BIG.has(i);
+      const onFace = i <= FACE_LAST;
+      // face points are small and soft; only callouts (and points near the cursor) glow
+      const r = onFace ? (big ? 1.9 : 1.3) + n.glow * 1.4 : 2.8 + n.glow * 1.2;
+      if (!onFace || n.glow > 0.05) {
+        mctx.beginPath();
+        mctx.arc(n.x, n.y, r * 3, 0, Math.PI * 2);
+        mctx.fillStyle = `rgba(${SKY}, ${(onFace ? 0 : 0.12) + n.glow * 0.25})`;
+        mctx.fill();
+      }
+      mctx.beginPath();
+      mctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+      mctx.fillStyle = n.glow > 0.2 || !onFace ? "#e6f7ff" : `rgba(${ICE}, ${big ? 0.85 : 0.6})`;
+      mctx.fill();
+      if (LABELS[i] && fw >= 360) {   // too crowded on phones: points only
+        mctx.fillStyle = `rgba(${ICE}, ${0.55 + n.glow * 0.45})`;
+        // left-side labels, and any that would run off the screen, sit left of their point
+        const w = mctx.measureText(LABELS[i]).width;
+        let left = n.x < mw * 0.3 || n.x + 8 + w > roomRight;
+        if (left && n.x - 8 - w < roomLeft) left = false;
+        mctx.textAlign = left ? "right" : "left";
+        mctx.fillText(LABELS[i], n.x + (left ? -8 : 8), n.y - 8);
+      }
+    });
   }
 
   function resize() {
@@ -72,9 +240,9 @@
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
     const count = Math.min(config.maxParticles, Math.floor((width * height) / config.density));
     particles = Array.from({ length: count }, () => new Particle());
+    sizeMesh();
   }
 
   function drawLinks() {
@@ -82,23 +250,22 @@
       const a = particles[i];
       for (let j = i + 1; j < particles.length; j++) {
         const b = particles[j];
-        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        const dx = a.x - b.x, dy = a.y - b.y;
+        if (Math.abs(dx) > config.linkDistance || Math.abs(dy) > config.linkDistance) continue;
+        const dist = Math.hypot(dx, dy);
         if (dist < config.linkDistance) {
-          const alpha = (1 - dist / config.linkDistance) * 0.35;
-          ctx.strokeStyle = `rgba(${config.color}, ${alpha})`;
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = `rgba(${LINK}, ${(1 - dist / config.linkDistance) * 0.2})`;
+          ctx.lineWidth = 0.8;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
           ctx.stroke();
         }
       }
-
-      // Brighter links to the cursor
       if (mouse.x !== null) {
         const dist = Math.hypot(a.x - mouse.x, a.y - mouse.y);
         if (dist < config.mouseRadius) {
-          ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - dist / config.mouseRadius) * 0.5})`;
+          ctx.strokeStyle = `rgba(${SKY}, ${(1 - dist / config.mouseRadius) * 0.45})`;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(mouse.x, mouse.y);
@@ -108,38 +275,91 @@
     }
   }
 
+  function drawRipples(t) {
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const r = ripples[i];
+      const k = (t - r.t0) / 900;
+      if (k >= 1) { ripples.splice(i, 1); continue; }
+      const ease = 1 - Math.pow(1 - k, 3);
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, 8 + ease * 220, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${ICE}, ${(1 - k) * 0.5})`;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+  }
+
   let rafId = null;
-  function animate() {
+  let running = false;
+  function frame(t) {
     ctx.clearRect(0, 0, width, height);
-    particles.forEach((p) => {
-      p.update();
-      p.draw();
-    });
+    particles.forEach((p) => { p.update(); p.draw(); });
     drawLinks();
-    rafId = requestAnimationFrame(animate);
+    drawRipples(t);
+    drawMesh(t);
+    rafId = requestAnimationFrame(frame);
   }
 
   function renderStatic() {
     ctx.clearRect(0, 0, width, height);
     particles.forEach((p) => p.draw());
     drawLinks();
+    drawMesh(performance.now());
   }
 
-  hero.addEventListener("mousemove", (e) => {
+  function start() {
+    if (running || reduceMotion) return;
+    running = true;
+    rafId = requestAnimationFrame(frame);
+  }
+  function stop() {
+    running = false;
+    cancelAnimationFrame(rafId);
+  }
+
+  /* ---------- Pointer: particles part around it, the face reaches for it ---------- */
+  hero.addEventListener("pointermove", (e) => {
     const rect = hero.getBoundingClientRect();
     mouse.x = e.clientX - rect.left;
     mouse.y = e.clientY - rect.top;
-
-    // Subtle portrait parallax
-    if (!prefersReducedMotion && portraitImg) {
+    if (mesh) {
+      const mr = mesh.getBoundingClientRect();
+      meshMouse.x = e.clientX - mr.left;
+      meshMouse.y = e.clientY - mr.top;
+    }
+    if (!reduceMotion && figure && e.pointerType === "mouse") {
       const nx = (mouse.x / rect.width - 0.5) * 2;
       const ny = (mouse.y / rect.height - 0.5) * 2;
-      portraitImg.style.setProperty("--px", `${nx * -8}px`);
-      portraitImg.style.setProperty("--py", `${ny * -6}px`);
+      figure.style.setProperty("--px", `${nx * -8}px`);
+      figure.style.setProperty("--py", `${ny * -6}px`);
     }
+    if (reduceMotion) renderStatic();
   });
-  hero.addEventListener("mouseleave", () => {
+
+  const clearPointer = () => {
     mouse.x = mouse.y = null;
+    meshMouse.x = meshMouse.y = null;
+    if (reduceMotion) renderStatic();
+  };
+  hero.addEventListener("pointerleave", clearPointer);
+  hero.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") clearPointer(); });
+  hero.addEventListener("pointercancel", clearPointer);
+
+  // Tap or click on empty space sends a ripple through the field
+  hero.addEventListener("pointerdown", (e) => {
+    if (reduceMotion || e.target.closest("a, button, #hero-buddy-canvas")) return;
+    const rect = hero.getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    ripples.push({ x, y, t0: performance.now() });
+    particles.forEach((p) => {
+      const dx = p.x - x, dy = p.y - y;
+      const d = Math.hypot(dx, dy);
+      if (d < 240 && d > 0) {
+        const f = (1 - d / 240) * 7;
+        p.vx += (dx / d) * f;
+        p.vy += (dy / d) * f;
+      }
+    });
   });
 
   let resizeTimer;
@@ -147,41 +367,29 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       resize();
-      if (prefersReducedMotion) renderStatic();
+      if (reduceMotion) renderStatic();
     }, 150);
   });
 
-  // Pause animation when the tab is hidden to save battery
+  // Only animate while the hero is on screen and the tab is visible
+  let heroVisible = true;
+  new IntersectionObserver(([entry]) => {
+    heroVisible = entry.isIntersecting;
+    heroVisible && !document.hidden ? start() : stop();
+  }).observe(hero);
   document.addEventListener("visibilitychange", () => {
-    if (prefersReducedMotion) return;
-    if (document.hidden) {
-      cancelAnimationFrame(rafId);
-    } else {
-      rafId = requestAnimationFrame(animate);
-    }
+    document.hidden || !heroVisible ? stop() : start();
   });
 
   resize();
-  if (prefersReducedMotion) {
+  if (reduceMotion) {
     renderStatic();
+    // the photo may load after first paint; redraw once it has its size
+    window.addEventListener("load", () => { sizeMesh(); renderStatic(); });
   } else {
-    animate();
-  }
-
-  /* ---------- Rotating title ---------- */
-  const rotator = document.getElementById("rotator");
-  const roles = ["Deep Learning", "Computer Vision", "Signal Processing", "Medical Imaging"];
-  let roleIndex = 0;
-
-  if (!prefersReducedMotion) {
-    setInterval(() => {
-      rotator.classList.add("is-leaving");
-      setTimeout(() => {
-        roleIndex = (roleIndex + 1) % roles.length;
-        rotator.textContent = roles[roleIndex];
-        rotator.classList.remove("is-leaving");
-      }, 350);
-    }, 2600);
+    start();
+    // begin tracing the constellation once the portrait has come in
+    setTimeout(() => { sizeMesh(); meshStart = performance.now(); }, 900);
   }
 
   /* ---------- Staggered entrance ---------- */

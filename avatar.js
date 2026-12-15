@@ -475,8 +475,8 @@ function initHero() {
   const canvas = document.getElementById("hero-buddy-canvas");
   const hi = document.getElementById("hero-hi");
 
-  // Middle of the left shoulder in the portrait photo (the flat top of the suit), as a fraction of the image.
-  const ANCHOR = { x: 0.668, y: 0.392 };
+  // Top of the shoulder on the right of the photo (the top of the shirt), as a fraction of the image.
+  const ANCHOR = { x: 0.82, y: 0.8 };
   const SEAT = new THREE.Vector3(0, 0.862, 0.03); // underside of the jeans when seated
   const HEAD_TOP = new THREE.Vector3(0, 2.0, 0);
 
@@ -505,7 +505,7 @@ function initHero() {
     const ix = img.offsetLeft + (bw - iw) / 2;
     const iy = img.offsetTop + (bh - ih) / 2;
 
-    const h = Math.round(ih * 0.38);
+    const h = Math.round(iw * 0.29); // sized to the photo's width
     const w = Math.round(h * 0.75);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;

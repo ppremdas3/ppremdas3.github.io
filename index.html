@@ -24,57 +24,53 @@
   </nav>
 
   <section class="hero" id="home">
-    <!-- Animated background layers -->
+    <!-- Background: slate wash, drifting particle field, HUD dial -->
     <div class="hero__gradient" aria-hidden="true"></div>
     <canvas class="hero__particles" id="particles" aria-hidden="true"></canvas>
+    <svg class="hero__dial" viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="hero__dial-track" cx="100" cy="100" r="90" />
+      <g class="hero__dial-arc"><circle cx="100" cy="100" r="74" pathLength="100" /></g>
+      <g class="hero__dial-ticks"><circle cx="100" cy="100" r="58" /></g>
+      <circle class="hero__dial-core" cx="100" cy="100" r="5" />
+    </svg>
     <div class="hero__vignette" aria-hidden="true"></div>
 
     <div class="hero__inner">
-    <div class="hero__content">
-      <p class="hero__eyebrow reveal">
-        <span class="hero__dot"></span>
-        Research Data Scientist @ Cedars-Sinai
-      </p>
+      <div class="hero__content">
+        <h1 class="hero__name reveal">
+          <span>Pranav</span> <span>Premdas<span class="hero__dot" aria-hidden="true">.</span></span>
+        </h1>
 
-      <h1 class="hero__name reveal">
-        Hi, I'm <span class="hero__name-accent">Pranav Premdas</span>
-      </h1>
+        <p class="hero__title reveal">Research ML Engineer <span>at Cedars-Sinai</span></p>
 
-      <h2 class="hero__title reveal">
-        Research ML Engineer
-        <span class="hero__divider">/</span>
-        <span class="hero__rotator" id="rotator">Deep Learning</span>
-      </h2>
+        <p class="hero__tagline reveal">
+          I build deep learning systems that help surgeons see cancer in real time.
+        </p>
 
-      <p class="hero__tagline reveal">
-        I build machine learning and signal-processing systems that turn medical
-        imaging data into real-time clinical insight, from intraoperative cancer
-        detection to ultrasound research.
-      </p>
-
-      <div class="hero__actions reveal">
-        <a href="projects.html" class="btn btn--primary">
-          View My Work
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </a>
-        <a href="#contact" class="btn btn--ghost">Get in Touch</a>
+        <div class="hero__actions reveal">
+          <a href="projects.html" class="btn btn--primary">
+            View My Work
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <a href="#contact" class="btn btn--ghost">Get in Touch</a>
+        </div>
       </div>
-    </div>
 
-    <figure class="hero__portrait reveal" id="portrait">
-      <div class="hero__glow" aria-hidden="true"></div>
-      <div class="hero__ring" aria-hidden="true"></div>
-      <picture>
-        <source srcset="assets/pranav-portrait.webp" type="image/webp" />
-        <img src="assets/pranav-portrait.png" alt="Portrait of Pranav Premdas" width="800" height="812" />
-      </picture>
-      <div class="hero__buddy" id="hero-buddy" aria-hidden="true">
-        <canvas id="hero-buddy-canvas" title="Say hi"></canvas>
-        <p class="hero__hi" id="hero-hi">Hi!</p>
-      </div>
-    </figure>
+      <figure class="hero__portrait reveal" id="portrait">
+        <div class="hero__glow" aria-hidden="true"></div>
+        <picture>
+          <source srcset="assets/pranav-hero.webp" type="image/webp" />
+          <img src="assets/pranav-hero.png" alt="Portrait of Pranav Premdas" width="1113" height="1413" />
+        </picture>
+        <!-- constellation traced over the face, above the photo -->
+        <canvas class="hero__mesh" id="hero-mesh" aria-hidden="true"></canvas>
+        <div class="hero__buddy" id="hero-buddy" aria-hidden="true">
+          <canvas id="hero-buddy-canvas" title="Say hi"></canvas>
+          <p class="hero__hi" id="hero-hi">Hi!</p>
+        </div>
+      </figure>
     </div>
 
     <a href="#about" class="hero__scroll" aria-label="Scroll down">
@@ -107,7 +103,7 @@
       <div class="deck on-scroll" id="about-deck">
         <div class="deck__stage" aria-live="polite">
           <article class="dcard" data-index="0" data-href="education.html" tabindex="0" aria-roledescription="card" aria-label="Education">
-            <div class="dcard__art" aria-hidden="true">
+            <div class="dcard__art" aria-hidden="true" style="--art: url(assets/cards/education.webp)">
               <span class="dcard__num">01</span>
               <svg class="dcard__art-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg>
               <span class="dcard__art-label">Education</span>
@@ -130,7 +126,7 @@
             </footer>
           </article>
           <article class="dcard" data-index="1" data-href="publications.html" tabindex="0" aria-roledescription="card" aria-label="Publications">
-            <div class="dcard__art" aria-hidden="true">
+            <div class="dcard__art" aria-hidden="true" style="--art: url(assets/cards/publications.webp)">
               <span class="dcard__num">02</span>
               <svg class="dcard__art-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h7"/></svg>
               <span class="dcard__art-label">Publications</span>
@@ -157,7 +153,7 @@
             </footer>
           </article>
           <article class="dcard" data-index="2" data-href="awards.html" tabindex="0" aria-roledescription="card" aria-label="Awards">
-            <div class="dcard__art" aria-hidden="true">
+            <div class="dcard__art" aria-hidden="true" style="--art: url(assets/cards/awards.webp)">
               <span class="dcard__num">03</span>
               <svg class="dcard__art-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>
               <span class="dcard__art-label">Awards</span>
@@ -180,7 +176,7 @@
             </footer>
           </article>
           <article class="dcard" data-index="3" data-href="experience.html" tabindex="0" aria-roledescription="card" aria-label="Experience">
-            <div class="dcard__art" aria-hidden="true">
+            <div class="dcard__art" aria-hidden="true" style="--art: url(assets/cards/experience.webp)">
               <span class="dcard__num">04</span>
               <svg class="dcard__art-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/><path d="M3 13h18"/></svg>
               <span class="dcard__art-label">Experience</span>
@@ -204,7 +200,7 @@
             </footer>
           </article>
           <article class="dcard" data-index="4" data-href="projects.html" tabindex="0" aria-roledescription="card" aria-label="Projects">
-            <div class="dcard__art" aria-hidden="true">
+            <div class="dcard__art" aria-hidden="true" style="--art: url(assets/cards/projects.webp)">
               <span class="dcard__num">05</span>
               <svg class="dcard__art-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z"/></svg>
               <span class="dcard__art-label">Projects</span>
