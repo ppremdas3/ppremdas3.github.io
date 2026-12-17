@@ -37,3 +37,10 @@
   window.addEventListener("scroll", update, { passive: true });
   update();
 })();
+
+/* "View more" on project cards: relabel the toggle while it is open */
+document.querySelectorAll('.dp-more').forEach((d) => {
+  const label = d.querySelector('.dp-more__label');
+  if (!label) return;
+  d.addEventListener('toggle', () => { label.textContent = d.open ? 'View less' : 'View more'; });
+});

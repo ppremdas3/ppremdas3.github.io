@@ -13,9 +13,9 @@
   inset: -20%;
   z-index: -1;
   background:
-    radial-gradient(38% 42% at 12% 10%, rgba(47, 140, 255, 0.22), transparent 70%),
-    radial-gradient(30% 40% at 88% 18%, rgba(34, 211, 238, 0.12), transparent 70%),
-    radial-gradient(45% 45% at 70% 95%, rgba(22, 41, 90, 0.8), transparent 70%),
+    radial-gradient(38% 42% at 12% 10%, rgba(31, 143, 138, 0.22), transparent 70%),
+    radial-gradient(30% 40% at 88% 18%, rgba(79, 179, 170, 0.1), transparent 70%),
+    radial-gradient(45% 45% at 70% 95%, rgba(34, 49, 45, 0.8), transparent 70%),
     linear-gradient(170deg, var(--navy-900), var(--navy-950) 55%);
   filter: blur(20px);
   animation: gradientDrift 22s ease-in-out infinite alternate;
@@ -27,8 +27,8 @@
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(77, 163, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(77, 163, 255, 0.05) 1px, transparent 1px);
+    linear-gradient(rgba(79, 179, 170, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 179, 170, 0.05) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(60% 50% at 50% 20%, #000, transparent);
 }
@@ -38,7 +38,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(5, 11, 26, 0.72);
+  background: rgba(11, 19, 17, 0.72);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
@@ -51,7 +51,7 @@
   right: 0;
   top: 100%;
   height: 18px;
-  background: linear-gradient(rgba(5, 11, 26, 0.55), transparent);
+  background: linear-gradient(rgba(11, 19, 17, 0.55), transparent);
   opacity: 0;
   transition: opacity 0.25s ease;
   pointer-events: none;
@@ -110,9 +110,9 @@
 .dp-tabs a:hover { color: var(--text-100); }
 
 .dp-tabs a[aria-current="page"] {
-  color: var(--text-100);
-  background: rgba(47, 140, 255, 0.14);
-  border-color: rgba(77, 163, 255, 0.35);
+  color: var(--peach);
+  background: rgba(255, 203, 154, 0.1);
+  border-color: rgba(255, 203, 154, 0.35);
 }
 
 .dp-back:focus-visible,
@@ -133,30 +133,61 @@
   padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
 }
 
+/* Badge: a small version of this page's About me card artwork, in the same colour */
 .dp-badge {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 96px;
-  height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 104px;
+  height: 132px;
+  padding: 0.6rem 0.65rem 0.65rem;
   border-radius: 12px;
+  overflow: hidden;
+  isolation: isolate;
   color: #fff;
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 14px 14px,
-    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 14px 14px,
-    linear-gradient(160deg, #3d8bff, #1b4fb8 55%, #11306f);
-  box-shadow: 0 24px 50px -20px rgba(47, 140, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+  background: linear-gradient(160deg, var(--art-a, #2fb3a8), var(--art-b, #0f3d3a) 85%);
+  box-shadow:
+    0 24px 50px -22px rgba(var(--acc-rgb, 31, 143, 138), 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
-.dp-badge svg { width: 40px; height: 40px; }
-
-.dp-badge span {
+.dp-badge::before,
+.dp-badge::after {
+  content: "";
   position: absolute;
-  top: 0.6rem;
-  left: 0.7rem;
+  inset: 0;
+  z-index: -1;
+}
+
+/* the photo, recoloured to the page's colour */
+.dp-badge::before {
+  background: var(--art) center / cover no-repeat;
+  filter: grayscale(1) brightness(1.45) contrast(1.15);
+  mix-blend-mode: luminosity;
+  opacity: 0.85;
+}
+
+/* shade top and bottom so the number and label stay readable */
+.dp-badge::after {
+  background: linear-gradient(to bottom, rgba(14, 20, 18, 0.6), transparent 30%, transparent 58%, rgba(14, 20, 18, 0.72));
+}
+
+.dp-badge__num,
+.dp-badge__label { text-shadow: 0 1px 6px rgba(8, 14, 12, 0.9), 0 0 2px rgba(8, 14, 12, 0.9); }
+
+.dp-badge__num {
   font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-badge__label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 .dp-title {
@@ -166,7 +197,7 @@
   letter-spacing: -0.045em;
 }
 
-.dp-title span { color: var(--blue-500); }
+.dp-title span { color: var(--blue-400); }
 
 .dp-lead {
   grid-column: 1 / -1;
@@ -189,11 +220,11 @@
   font-size: 0.78rem;
   color: var(--text-300);
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(169, 184, 214, 0.16);
+  border: 1px solid rgba(180, 197, 191, 0.16);
 }
 
 .dp-stats strong {
-  color: var(--text-100);
+  color: var(--peach);
   font-weight: 600;
 }
 
@@ -213,7 +244,7 @@
   bottom: 0;
   left: 10.625rem;
   width: 1px;
-  background: linear-gradient(var(--blue-500), rgba(47, 140, 255, 0.08));
+  background: linear-gradient(var(--blue-500), rgba(31, 143, 138, 0.08));
 }
 
 .dp-item {
@@ -233,7 +264,7 @@
   border-radius: 50%;
   background: var(--navy-950);
   border: 2px solid var(--blue-400);
-  box-shadow: 0 0 0 4px rgba(47, 140, 255, 0.12);
+  box-shadow: 0 0 0 4px rgba(31, 143, 138, 0.12);
 }
 
 .dp-when {
@@ -253,8 +284,8 @@
 .dp-entry {
   padding: 1.1rem 1.25rem 1.25rem;
   border-radius: 14px;
-  background: linear-gradient(180deg, #0f1e3d, #0a1530);
-  border: 1px solid rgba(169, 184, 214, 0.12);
+  background: linear-gradient(180deg, #1a2724, #121c1a);
+  border: 1px solid rgba(180, 197, 191, 0.12);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.05),
     0 24px 44px -30px rgba(0, 0, 0, 0.9);
@@ -262,7 +293,7 @@
 }
 
 .dp-entry:focus-within {
-  border-color: rgba(77, 163, 255, 0.35);
+  border-color: rgba(79, 179, 170, 0.35);
 }
 
 /* Head tile: logo | divider | title (the 3MT tile style) */
@@ -272,8 +303,8 @@
   align-items: center;
   padding: 0.7rem 0.9rem;
   border-radius: 10px;
-  background: linear-gradient(90deg, rgba(47, 140, 255, 0.14), rgba(47, 140, 255, 0.03));
-  border: 1px solid rgba(77, 163, 255, 0.2);
+  background: linear-gradient(90deg, rgba(31, 143, 138, 0.14), rgba(31, 143, 138, 0.03));
+  border: 1px solid rgba(79, 179, 170, 0.2);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
@@ -298,7 +329,7 @@
   min-width: 0;
   margin-left: 0.9rem;
   padding-left: 1rem;
-  border-left: 1px solid rgba(169, 184, 214, 0.2);
+  border-left: 1px solid rgba(180, 197, 191, 0.2);
 }
 
 .dp-head h2 {
@@ -353,11 +384,11 @@
   height: 6px;
   border-radius: 50%;
   background: var(--blue-500);
-  box-shadow: 0 0 0 3px rgba(47, 140, 255, 0.15);
+  box-shadow: 0 0 0 3px rgba(31, 143, 138, 0.15);
 }
 
 .dp-points strong {
-  color: var(--text-100);
+  color: var(--peach); /* key results: one of the few places the accent appears */
   font-weight: 600;
 }
 
@@ -376,8 +407,8 @@
   font-size: 0.72rem;
   font-weight: 500;
   color: var(--text-300);
-  background: rgba(47, 140, 255, 0.08);
-  border: 1px solid rgba(77, 163, 255, 0.2);
+  background: rgba(31, 143, 138, 0.08);
+  border: 1px solid rgba(79, 179, 170, 0.2);
 }
 
 .dp-tags-label {
@@ -441,21 +472,21 @@
   font-weight: 600;
   color: var(--text-100);
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(169, 184, 214, 0.2);
+  border: 1px solid rgba(180, 197, 191, 0.2);
   transition: border-color 0.2s ease, background-color 0.2s ease, scale 0.2s var(--ease-out);
   overflow-wrap: anywhere;
 }
 
 .dp-action:first-child {
-  background: rgba(47, 140, 255, 0.18);
-  border-color: rgba(77, 163, 255, 0.45);
+  background: rgba(31, 143, 138, 0.18);
+  border-color: rgba(79, 179, 170, 0.45);
 }
 
 .dp-action svg { width: 13px; height: 13px; flex: none; }
 
 .dp-action:hover {
   border-color: var(--blue-400);
-  background: rgba(47, 140, 255, 0.24);
+  background: rgba(31, 143, 138, 0.24);
 }
 
 .dp-action:focus-visible {
@@ -487,7 +518,7 @@
   gap: 1rem;
   padding-top: 2rem;
   padding-bottom: 4rem;
-  border-top: 1px solid rgba(169, 184, 214, 0.08);
+  border-top: 1px solid rgba(180, 197, 191, 0.08);
 }
 
 .dp-pager a {
@@ -496,7 +527,7 @@
   padding: 1rem 1.25rem;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(169, 184, 214, 0.12);
+  border: 1px solid rgba(180, 197, 191, 0.12);
   transition: border-color 0.2s ease, background-color 0.2s ease, scale 0.2s var(--ease-out);
 }
 
@@ -507,8 +538,8 @@
 
 @media (hover: hover) {
   .dp-pager a:hover {
-    border-color: rgba(77, 163, 255, 0.4);
-    background: rgba(47, 140, 255, 0.06);
+    border-color: rgba(79, 179, 170, 0.4);
+    background: rgba(31, 143, 138, 0.06);
   }
   .dp-pager a:hover .dp-arrow { translate: -4px 0; }
   .dp-pager a.is-next:hover .dp-arrow { translate: 4px 0; }
@@ -540,8 +571,8 @@
   .dp-back span { display: none; }
   .dp-tabs { margin-left: 0; }
   .dp-hero { grid-template-columns: 1fr; gap: 1.25rem; }
-  .dp-badge { width: 64px; height: 80px; }
-  .dp-badge svg { width: 28px; height: 28px; }
+  .dp-badge { width: 72px; height: 92px; padding: 0.45rem 0.5rem; }
+  .dp-badge__label { display: none; }
 
   .dp-timeline::before { left: 0.3125rem; }
   .dp-item { grid-template-columns: 1fr; gap: 0.4rem; padding-left: 1.75rem; }
@@ -579,10 +610,215 @@
 
 /* ---------- Transparency and contrast preferences ---------- */
 @media (prefers-reduced-transparency: reduce) {
-  .dp-top { background: #0a1428; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .dp-top { background: #121c1a; backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 
 @media (prefers-contrast: more) {
-  .dp-top { background: #050b1a; border-bottom: 1px solid rgba(200, 214, 240, 0.6); }
-  .dp-entry, .dp-action, .dp-pager a { border-color: rgba(200, 214, 240, 0.6); }
+  .dp-top { background: #0b1311; border-bottom: 1px solid rgba(205, 225, 218, 0.6); }
+  .dp-entry, .dp-action, .dp-pager a { border-color: rgba(205, 225, 218, 0.6); }
+}
+
+/* entries the hero orb links to land clear of the fixed nav */
+.dp-entry[id] { scroll-margin-top: 6rem; }
+
+/* ==========================================================
+   Project cards: a teal-toned artwork panel that dissolves into
+   a charcoal card body, so image and card read as two colours.
+   The first card runs full width as the feature.
+   ========================================================== */
+.dp-grid--projects .dp-grid__wide { grid-column: 1 / -1; }
+
+.dp-grid .dp-proj {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.4fr) minmax(0, 0.6fr);
+  padding: 0;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 320px;
+  /* the palette's charcoal: neutral beside the teal artwork */
+  background: linear-gradient(160deg, var(--charcoal) 0%, #2a322f 55%, #262d2a 100%);
+  border: 1px solid rgba(209, 232, 226, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 28px 50px -32px rgba(0, 0, 0, 0.95);
+}
+
+.dp-proj--feature {
+  grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr);
+  min-height: 380px;
+}
+
+/* Artwork: reaches under the body and fades out, so there is no hard edge */
+.dp-proj__art {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-right: -18%;
+  padding: 1.1rem 1.2rem 1.15rem;
+  color: var(--mint);
+  /* fully faded by the time the text starts, so copy never sits on the busy artwork */
+  -webkit-mask-image: linear-gradient(90deg, #000 38%, rgba(0, 0, 0, 0.55) 62%, transparent 92%);
+  mask-image: linear-gradient(90deg, #000 38%, rgba(0, 0, 0, 0.55) 62%, transparent 92%);
+}
+
+.dp-proj__art::before,
+.dp-proj__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.dp-proj__art::before {
+  background: var(--art) center / cover no-repeat, #0b1311;
+  transition: transform 0.9s var(--ease-out);
+}
+
+/* darken top and bottom so the number and field name stay readable */
+.dp-proj__art::after {
+  background:
+    linear-gradient(180deg, rgba(8, 15, 14, 0.55), transparent 28%, transparent 62%, rgba(8, 15, 14, 0.8)),
+    radial-gradient(60% 50% at 20% 50%, rgba(31, 143, 138, 0.18), transparent 70%);
+}
+
+@media (hover: hover) {
+  .dp-proj:hover .dp-proj__art::before { transform: scale(1.05); }
+}
+
+.dp-proj__num {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+}
+
+
+.dp-proj__field {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Body: the text side of the card */
+.dp-proj__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.5rem 1.6rem 1.4rem 1.1rem;
+}
+
+.dp-proj__head { margin-bottom: 0.8rem; }
+
+.dp-proj__kicker {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--blue-400);
+}
+
+.dp-proj__when {
+  color: var(--text-500);
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-proj h2 {
+  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  color: var(--text-100);
+  text-wrap: balance;
+}
+
+.dp-proj--feature h2 { font-size: clamp(1.35rem, 2.4vw, 1.85rem); }
+
+.dp-proj .dp-points { margin-top: 0; }
+.dp-proj .dp-tags { margin-top: auto; padding-top: 1rem; }
+
+/* On narrow screens the artwork sits on top and fades down into the body */
+@media (max-width: 760px) {
+  .dp-grid .dp-proj,
+  .dp-proj--feature {
+    grid-template-columns: 1fr;
+    grid-template-rows: 180px auto;
+    min-height: 0;
+  }
+  .dp-proj__art {
+    margin-right: 0;
+    margin-bottom: -56px;
+    padding-bottom: 66px;
+    -webkit-mask-image: linear-gradient(180deg, #000 45%, rgba(0, 0, 0, 0.6) 70%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 45%, rgba(0, 0, 0, 0.6) 70%, transparent 100%);
+  }
+  .dp-proj__field { display: none; } /* the field name is repeated just below, in the body */
+  .dp-proj__body { padding: 0.4rem 1.1rem 1.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-proj__art::before { transition: none; }
+}
+
+/* Summary + "View more": every card shows one summary line; details open in place */
+.dp-proj__summary {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text-300);
+}
+.dp-proj__summary strong { color: var(--peach); font-weight: 600; }
+
+.dp-more { margin-top: 0.7rem; }
+
+.dp-more__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--blue-400);
+  cursor: pointer;
+  list-style: none;
+  border-radius: 6px;
+  transition: color 0.2s ease;
+}
+.dp-more__toggle::-webkit-details-marker { display: none; }
+.dp-more__toggle:hover { color: var(--mint); }
+.dp-more__toggle svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.3s var(--ease-out);
+}
+.dp-more[open] .dp-more__toggle svg { transform: rotate(180deg); }
+
+/* open/close animates height where the browser supports it; elsewhere it simply opens */
+.dp-more::details-content {
+  block-size: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: block-size 0.35s var(--ease-out), opacity 0.25s ease, content-visibility 0.35s allow-discrete;
+}
+.dp-more[open]::details-content { block-size: auto; opacity: 1; }
+@supports (interpolate-size: allow-keywords) {
+  .dp-more { interpolate-size: allow-keywords; }
+}
+
+.dp-more__body { padding-top: 0.5rem; }
+.dp-more .dp-points { margin-top: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-more::details-content, .dp-more__toggle svg { transition: none; }
 }

@@ -12,9 +12,9 @@
   const mctx = mesh ? mesh.getContext("2d") : null;
 
   // Palette (rgb) from the inspiration
-  const ICE = "143, 224, 255";
-  const SKY = "92, 200, 255";
-  const LINK = "214, 236, 255";
+  const ICE = "196, 230, 220";
+  const SKY = "127, 205, 190";
+  const LINK = "209, 232, 226";
 
   const config = {
     density: 9500,      // px² per particle
@@ -219,7 +219,7 @@
       }
       mctx.beginPath();
       mctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-      mctx.fillStyle = n.glow > 0.2 || !onFace ? "#e6f7ff" : `rgba(${ICE}, ${big ? 0.85 : 0.6})`;
+      mctx.fillStyle = n.glow > 0.2 || !onFace ? "#eef7f3" : `rgba(${ICE}, ${big ? 0.85 : 0.6})`;
       mctx.fill();
       if (LABELS[i] && fw >= 360) {   // too crowded on phones: points only
         mctx.fillStyle = `rgba(${ICE}, ${0.55 + n.glow * 0.45})`;
@@ -278,13 +278,14 @@
   function drawRipples(t) {
     for (let i = ripples.length - 1; i >= 0; i--) {
       const r = ripples[i];
-      const k = (t - r.t0) / 900;
+      const k = (t - r.t0) / (r.dur || 900);
+      if (k < 0) continue;              // a delayed ring that hasn't started yet
       if (k >= 1) { ripples.splice(i, 1); continue; }
       const ease = 1 - Math.pow(1 - k, 3);
       ctx.beginPath();
-      ctx.arc(r.x, r.y, 8 + ease * 220, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${ICE}, ${(1 - k) * 0.5})`;
-      ctx.lineWidth = 1.2;
+      ctx.arc(r.x, r.y, (r.r0 || 8) + ease * (r.size || 220), 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${r.color || ICE}, ${(1 - k) * (r.alpha || 0.5)})`;
+      ctx.lineWidth = r.width || 1.2;
       ctx.stroke();
     }
   }
@@ -345,9 +346,30 @@
   hero.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") clearPointer(); });
   hero.addEventListener("pointercancel", clearPointer);
 
+  // The orb bursting open (or closing) sends a shockwave through the whole field:
+  // rings race out from its rim and every particle is shoved away, then drifts back
+  window.addEventListener("orb:burst", (e) => {
+    if (reduceMotion) return;
+    const rect = hero.getBoundingClientRect();
+    const { x: cx, y: cy, radius, open } = e.detail;
+    const x = cx - rect.left, y = cy - rect.top;
+    const power = open ? 1 : 0.55;
+    const now = performance.now();
+    const reach = Math.max(width, height);
+    ripples.push({ x, y, t0: now, dur: 1300, r0: radius, size: reach * 0.75, color: LINK, alpha: 0.55 * power, width: 2 });
+    ripples.push({ x, y, t0: now + 140, dur: 1500, r0: radius, size: reach * 0.6, color: SKY, alpha: 0.4 * power, width: 1.2 });
+    particles.forEach((p) => {
+      const dx = p.x - x, dy = p.y - y;
+      const d = Math.hypot(dx, dy) || 1;
+      const f = power * 11 * Math.max(0, 1 - d / (reach * 0.9));
+      p.vx += (dx / d) * f;
+      p.vy += (dy / d) * f;
+    });
+  });
+
   // Tap or click on empty space sends a ripple through the field
   hero.addEventListener("pointerdown", (e) => {
-    if (reduceMotion || e.target.closest("a, button, #hero-buddy-canvas")) return;
+    if (reduceMotion || e.target.closest("a, button, #hero-buddy-canvas, #orb")) return;
     const rect = hero.getBoundingClientRect();
     const x = e.clientX - rect.left, y = e.clientY - rect.top;
     ripples.push({ x, y, t0: performance.now() });
@@ -542,8 +564,9 @@
       const list = tools.filter((t) => t.cat === c.id);
       const group = document.createElement("div");
       group.className = "skills__group";
+      group.dataset.cat = c.id;
       group.innerHTML = `
-        <h3 class="skills__group-title">${c.label}<span>${list.length}</span></h3>
+        <h3 class="skills__group-title"><i class="skills__swatch" aria-hidden="true"></i>${c.label}<span>${list.length}</span></h3>
         <ul>${list
           .map((t) => `<li><button type="button" class="skills__link" data-id="${t.id}" aria-controls="skill-panel" aria-expanded="false">${t.name}</button></li>`)
           .join("")}</ul>`;
@@ -561,7 +584,7 @@
     const a11y = clone
       ? 'tabindex="-1" aria-hidden="true"'
       : `aria-controls="skill-panel" aria-expanded="false" aria-label="${t.name}, ${levelName[t.level]}. Show details."`;
-    return `<button type="button" class="pill" data-id="${t.id}" ${a11y}>
+    return `<button type="button" class="pill" data-id="${t.id}" data-cat="${t.cat}" ${a11y}>
               <span class="pill__name">${t.name}</span>
               <span class="pill__icon">${iconHTML(t)}</span>
             </button>`;
@@ -615,6 +638,7 @@
     const related = t.related.length
       ? `<div class="skill-panel__block"><h4>Related work</h4><ul>${t.related.map((r) => `<li>${r}</li>`).join("")}</ul></div>`
       : "";
+    panelCard.dataset.cat = t.cat;
     panelCard.innerHTML = `
       <div class="skill-panel__head">
         <span class="pill__icon pill__icon--lg">${iconHTML(t)}</span>
@@ -923,10 +947,16 @@
     if (el.name === "name" || el.name === "message") return v.length > 0;
     return true;
   };
-  const mark = (el) => {
-    const bad = !fieldOk(el);
+  // a field's error message is only described while it is showing
+  const setInvalid = (el, bad) => {
     el.closest(".field")?.classList.toggle("is-invalid", bad);
     el.setAttribute("aria-invalid", String(bad));
+    const err = document.getElementById(el.id + "-error");
+    if (err) bad ? el.setAttribute("aria-describedby", err.id) : el.removeAttribute("aria-describedby");
+  };
+  const mark = (el) => {
+    const bad = !fieldOk(el);
+    setInvalid(el, bad);
   };
   form.addEventListener("focusout", (e) => {
     const el = e.target;
@@ -935,7 +965,7 @@
   form.addEventListener("input", (e) => {
     const el = e.target;
     if (el.dataset.touched) mark(el);
-    else el.closest(".field")?.classList.remove("is-invalid");
+    else setInvalid(el, false);
   });
 
   form.addEventListener("submit", (e) => {
@@ -947,9 +977,8 @@
     if (!data.name) bad.push("name");
     if (!emailOk(data.email)) bad.push("email");
     if (!data.message) bad.push("message");
-    form.querySelectorAll(".field").forEach((f) => f.classList.remove("is-invalid"));
+    ["name", "email", "message"].forEach((n) => setInvalid(form.elements[n], bad.includes(n)));
     if (bad.length) {
-      bad.forEach((n) => form.elements[n].closest(".field").classList.add("is-invalid"));
       form.elements[bad[0]].focus();
       status.className = "contact__status is-error";
       status.textContent = "Please add your name, a valid email and a message.";

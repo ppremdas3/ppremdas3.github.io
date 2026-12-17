@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=20261215b" />
+  <link rel="stylesheet" href="styles.css?v=20261217p" />
 </head>
 <body>
   <nav class="site-nav" aria-label="Main">
@@ -58,14 +58,18 @@
         </div>
       </div>
 
-      <figure class="hero__portrait reveal" id="portrait">
+      <figure class="hero__portrait hero__orb reveal" id="portrait">
         <div class="hero__glow" aria-hidden="true"></div>
-        <picture>
-          <source srcset="assets/pranav-hero.webp" type="image/webp" />
-          <img src="assets/pranav-hero.png" alt="Portrait of Pranav Premdas" width="1113" height="1413" />
-        </picture>
-        <!-- constellation traced over the face, above the photo -->
-        <canvas class="hero__mesh" id="hero-mesh" aria-hidden="true"></canvas>
+        <!-- the orb's dark body: the canvas is blended with "screen", so only its light shows -->
+        <div class="orb__body" aria-hidden="true"></div>
+        <canvas class="orb__canvas" id="orb" role="img" aria-label="A glowing geodesic sphere inside a glassy teal shell. Drag to spin it."></canvas>
+        <div class="orb__hud" aria-hidden="true">
+          <span class="orb__tag orb__tag--tl">signal</span>
+          <span class="orb__tag orb__tag--tr">deep learning</span>
+          <span class="orb__tag orb__tag--bl">ultrasound</span>
+          <span class="orb__tag orb__tag--br">fluorescence</span>
+          <span class="orb__hint">click the core</span>
+        </div>
         <div class="hero__buddy" id="hero-buddy" aria-hidden="true">
           <canvas id="hero-buddy-canvas" title="Say hi"></canvas>
           <p class="hero__hi" id="hero-hi">Hi!</p>
@@ -295,10 +299,12 @@
         <div class="field">
           <label for="cf-name">Name</label>
           <input id="cf-name" name="name" type="text" autocomplete="name" required placeholder="Your name" />
+          <p class="field__error" id="cf-name-error">Please enter your name.</p>
         </div>
         <div class="field">
           <label for="cf-email">Email</label>
           <input id="cf-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+          <p class="field__error" id="cf-email-error">Please enter a valid email, like you@example.com.</p>
         </div>
         <div class="field">
           <label for="cf-phone">Phone <small>(optional)</small></label>
@@ -307,6 +313,7 @@
         <div class="field">
           <label for="cf-message">Message</label>
           <textarea id="cf-message" name="message" rows="5" required placeholder="What would you like to talk about?"></textarea>
+          <p class="field__error" id="cf-message-error">Please write a short message.</p>
         </div>
         <button class="btn btn--primary contact__send" type="submit">
           Send Message
@@ -321,8 +328,10 @@
     <div class="container"><p>&copy; Pranav Premdas &middot; Research ML Engineer</p></div>
   </footer>
 
-  <script src="script.js?v=20261215b"></script>
+  <script src="script.js?v=20261217p"></script>
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
-  <script type="module" src="avatar.js?v=20261215b"></script>
+  <script type="module" src="orb.js?v=20261217p"></script>
+  <script type="module" src="avatar.js?v=20261217p"></script>
+  <script src="ambient.js?v=20261217p" defer></script>
 </body>
 </html>

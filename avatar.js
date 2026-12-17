@@ -56,14 +56,14 @@ function makeScene(canvas) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
   /* ---------- Lights: warm key, blue rim to match the site ---------- */
-  scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x101a33, 0.55));
+  scene.add(new THREE.HemisphereLight(0xd1e8e2, 0x12201d, 0.55));
   const key = new THREE.DirectionalLight(0xfff1e0, 1.6);
   key.position.set(2.5, 3.5, 4);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x4da3ff, 2.4);
+  const rim = new THREE.DirectionalLight(0x4fb3aa, 2.4);
   rim.position.set(-3, 2.5, -3);
   scene.add(rim);
-  const rim2 = new THREE.DirectionalLight(0x22d3ee, 1.2);
+  const rim2 = new THREE.DirectionalLight(0xffcb9a, 1.2);
   rim2.position.set(3, 1.5, -2.5);
   scene.add(rim2);
 
@@ -287,9 +287,9 @@ function initContact() {
     return new THREE.CanvasTexture(c);
   })();
   mesh(new THREE.CircleGeometry(0.55, 32), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }), scene, [0, 0.002, 0], [-Math.PI / 2, 0, 0], [1.2, 1, 0.8]);
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0x2f8cff, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0x1f8f8a, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
   const ring = mesh(new THREE.RingGeometry(0.62, 0.64, 64), ringMat, scene, [0, 0.003, 0], [-Math.PI / 2, 0, 0]);
-  const ring2 = mesh(new THREE.RingGeometry(0.72, 0.725, 64, 1, 0, Math.PI * 1.4), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.35, side: THREE.DoubleSide }), scene, [0, 0.004, 0], [-Math.PI / 2, 0, 0]);
+  const ring2 = mesh(new THREE.RingGeometry(0.72, 0.725, 64, 1, 0, Math.PI * 1.4), new THREE.MeshBasicMaterial({ color: 0xffcb9a, transparent: true, opacity: 0.35, side: THREE.DoubleSide }), scene, [0, 0.004, 0], [-Math.PI / 2, 0, 0]);
 
   /* ---------- Pose state ---------- */
   const shoulderWorld = new THREE.Vector3();
@@ -503,12 +503,13 @@ function initContact() {
 function initHero() {
   const wrap = heroBuddy;
   const portrait = document.getElementById("portrait");
-  const img = portrait.querySelector("img");
+  const img = portrait.querySelector("#orb, img"); // the orb canvas (or a photo)
   const canvas = document.getElementById("hero-buddy-canvas");
   const hi = document.getElementById("hero-hi");
 
   // Top of the shoulder on the right of the photo (the top of the shirt), as a fraction of the image.
-  const ANCHOR = { x: 0.84, y: 0.838 }; // measured from the photo: the shoulder top here
+  // on the orb's glass shell, a little right of the top (shell radius is 0.404 of the canvas)
+  const ANCHOR = img.id === "orb" ? { x: 0.712, y: 0.165 } : { x: 0.84, y: 0.838 };
   const SEAT = new THREE.Vector3(0, 0.862, 0.03); // underside of the jeans when seated
   const HEAD_TOP = new THREE.Vector3(0, 2.0, 0);
 
@@ -519,7 +520,7 @@ function initHero() {
 
   const { root, body, torso, head, legs, relaxed, pointer, eyes } = buildFigure(scene, false);
   root.rotation.y = -0.22; // turned a little toward the text
-  root.rotation.z = -0.07; // settle into the shoulder's slope
+  root.rotation.z = img.id === "orb" ? -0.2 : -0.07; // settle into the curve he sits on
 
   /* ---------- Size and placement on the shoulder ---------- */
   const v = new THREE.Vector3();
@@ -532,7 +533,7 @@ function initHero() {
     // displayed image box inside the figure (object-fit: contain)
     const bw = img.offsetWidth, bh = img.offsetHeight;
     if (!bw || !bh) return;
-    const ratio = (img.naturalWidth || 800) / (img.naturalHeight || 812);
+    const ratio = img.naturalWidth ? img.naturalWidth / img.naturalHeight : 1;
     let iw = bw, ih = bw / ratio;
     if (ih > bh) { ih = bh; iw = bh * ratio; }
     const ix = img.offsetLeft + (bw - iw) / 2;
@@ -572,7 +573,17 @@ function initHero() {
   let waveT = reduceMotion ? 0.6 : -1; // seconds into the current wave, -1 = not waving
   let nextWave = 9;
   const WAVE = 2.6;
-  const wave = () => { if (waveT < 0 || waveT > 0.8) waveT = 0; };
+  const wave = () => { if (waveT < 0 || waveT > 0.8) { waveT = 0; hi.textContent = "Hi!"; } };
+
+  // the orb under him bursting open: he hops, throws his hands up, and says so
+  let joltT = -1; // seconds into the startle, -1 = calm
+  const JOLT = 1.5;
+  window.addEventListener("orb:burst", (e) => {
+    if (reduceMotion || popT < 1) return;
+    joltT = 0;
+    waveT = -1;
+    hi.textContent = e.detail.open ? "Whoa!" : "Phew.";
+  });
   canvas.addEventListener("click", wave);
 
   /* ---------- Animation ---------- */
@@ -614,6 +625,22 @@ function initHero() {
       rElbowZ = lerp(0, -1.75 + sway * 0.4, w);
       rHandZ = lerp(0, sway * 0.25, w);
     }
+    // startled: a "whoa" — upper arms out, forearms up, palms out — he leans back and hops.
+    // (hands stay around head height: his canvas is small and would cut off arms raised straight up)
+    let jolt = 0;
+    if (joltT >= 0) {
+      joltT += dt;
+      if (joltT > JOLT) joltT = -1;
+      else {
+        jolt = Math.min(1, joltT * 7) * Math.min(1, (JOLT - joltT) * 2.2);
+        root.position.y += Math.sin(Math.min(1, joltT / 0.45) * Math.PI) * 0.12;
+        body.rotation.x = -0.04 - 0.2 * jolt;
+        rX = lerp(rX, -0.15, jolt);
+        rZ = lerp(rZ, -1.2, jolt);
+        rElbow = lerp(rElbow, 0, jolt);
+        rElbowZ = lerp(rElbowZ, -1.5, jolt);
+      }
+    }
     relaxed.shoulder.rotation.set(rX, 0, rZ);
     relaxed.elbow.rotation.set(rElbow, 0, rElbowZ);
     const waving = Math.min(1, Math.abs(rElbowZ) / 1.75);
@@ -621,10 +648,12 @@ function initHero() {
     relaxed.hand.rotation.set(0, lerp(0.4, -1.45, waving), rHandZ);
     relaxed.hand.userData.setCurl(lerp(0.45, 0, waving), waving * 0.8);
     // left hand propped on the shoulder beside him, palm down
-    pointer.shoulder.rotation.set(0.15, 0, 0.32);
-    pointer.elbow.rotation.set(-0.15, 0, 0.1);
+    // the left hand comes up in front of him (out to the side it would leave his canvas)
+    pointer.shoulder.rotation.set(lerp(0.15, -1.45, jolt), 0, lerp(0.32, 0.45, jolt));
+    pointer.elbow.rotation.set(lerp(-0.15, -1.15, jolt), 0, lerp(0.1, 0.15, jolt));
     pointer.hand.rotation.set(0, 0, 0);
-    pointer.hand.userData.setCurl(0.35);
+    pointer.hand.userData.setCurl(lerp(0.35, 0, jolt), jolt * 0.8);
+    if (jolt > 0) relaxed.hand.userData.setCurl(0, jolt * 0.8);
 
     // head follows the cursor, tilted like in the photos
     const wantYaw = THREE.MathUtils.clamp(mouse.x * 0.5, -0.5, 0.45) + 0.12;
@@ -643,7 +672,7 @@ function initHero() {
     const dt = Math.min(clock.getDelta(), 0.05);
     pose(clock.elapsedTime, dt);
     renderer.render(scene, camera);
-    hi.classList.toggle("is-on", waveT >= 0 && popT >= 1);
+    hi.classList.toggle("is-on", (waveT >= 0 || joltT >= 0) && popT >= 1);
     if (visible && !reduceMotion) requestAnimationFrame(frame);
   }
 
